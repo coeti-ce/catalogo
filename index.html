@@ -252,7 +252,7 @@
             <option value="25" selected>25</option>
             <option value="50">50</option>
             <option value="100">100</option>
-            <option value="500">Todos (481)</option>
+            <option id="page-size-all-option" value="1000">Todos</option>
           </select>
         </div>
       </div>
@@ -536,7 +536,7 @@
       <div class="space-y-1.5">
         <h3 class="text-lg font-bold text-slate-900">Bem-vindo ao Catálogo de Componentes Curriculares Eletivos e Clubes Estudantis</h3>
         <p class="text-sm text-slate-600 leading-relaxed">
-          Explore as <strong>481 ementas</strong> da rede estadual da SEDUC-CE, leia depoimentos de práticas escolares e <strong>monte seu próprio catálogo</strong> personalizado em PDF.
+          Explore as <strong id="welcome-total-count">ofertas curriculares</strong> da rede estadual da SEDUC-CE, leia depoimentos de práticas escolares e <strong>monte seu próprio catálogo</strong> personalizado em PDF.
         </p>
         <p class="text-sm text-slate-600">
           Gostaria de fazer um tour rápido de 1 minuto pelas funcionalidades?
@@ -614,7 +614,19 @@
     // =========================================================================
     const SHEET_ID = "1W94Z7R6LjAMtxC4EuSIisU5l3hnzJKUAK_NyzjgJCGs";
     const PUBLIC_SITE_URL = "https://coeti-ce.github.io/catalogo/";
-    const DEPOIMENTO_FORM_URL = "https://forms.gle/oJc2jvDWWXaF5hQU8";
+    const DEPOIMENTO_FORM_BASE_URL =
+      "https://docs.google.com/forms/d/e/1FAIpQLSf3lIy11yIqotAoD-NO7ZRS-ZVcWnNlGbMBvqPXKWZnytub6g/viewform?usp=pp_url";
+    const DEPOIMENTO_FORM_ENTRY_ELETIVA = "entry.973701750";
+
+    function buildDepoimentoPrefilledUrl(item) {
+      if (!item) return DEPOIMENTO_FORM_BASE_URL;
+      const label = [item.codigo, item.titulo].filter(Boolean).join(" - ");
+      const url = new URL(DEPOIMENTO_FORM_BASE_URL);
+      if (label) {
+        url.searchParams.set(DEPOIMENTO_FORM_ENTRY_ELETIVA, label);
+      }
+      return url.toString();
+    }
     /**
      * URLs diretas (raw.githubusercontent.com) dos logotipos oficiais hospedados na branch images.
      */
@@ -1204,7 +1216,10 @@
       const idxPerfil = findCol(["perfil", "funcao", "cargo", "papel"], 3);
       const idxEscola = findCol(["escola", "eemti"], 4);
       const idxCrede = findCol(["crede", "sefor", "regional"], 5);
-      const idxTexto = findCol(["depoimento", "relato", "texto", "experiencia"], 6);
+      let idxTexto = headers.findIndex(
+        (h, idx) => idx !== idxEletiva && ["relato", "vivencia", "culminancia", "experiencia", "texto", "depoimento"].some(k => h.includes(k))
+      );
+      if (idxTexto === -1) idxTexto = 6;
       const idxFotos = findCol(["foto", "imagem", "registro", "link"], 7);
       const idxStatus = findCol(["status", "moderacao", "aprov"], 8);
 
@@ -2250,6 +2265,8 @@
       const container = document.getElementById("modal-body-depoimentos");
       if (!container) return;
 
+      const prefilledFormUrl = buildDepoimentoPrefilledUrl(item);
+
       const submitBanner = `
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div class="space-y-0.5">
@@ -2258,7 +2275,7 @@
           </div>
           <a
             id="btn-send-depoimento"
-            href="${escapeHtml(DEPOIMENTO_FORM_URL)}"
+            href="${escapeHtml(prefilledFormUrl)}"
             target="_blank"
             rel="noopener noreferrer"
             class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-2xs transition"
@@ -3642,9 +3659,26 @@
     // =========================================================================
     // EVENTOS E INICIALIZAÇÃO
     // =========================================================================
+    function syncDynamicTotalLabels() {
+      const total = state.items.length;
+      if (!total) return;
+
+      const welcomeCountEl = document.getElementById("welcome-total-count");
+      if (welcomeCountEl) {
+        welcomeCountEl.textContent = `${total} ementas`;
+      }
+
+      const pageSizeAllOpt = document.getElementById("page-size-all-option");
+      if (pageSizeAllOpt) {
+        pageSizeAllOpt.value = String(Math.max(1000, total));
+        pageSizeAllOpt.textContent = `Todos (${total})`;
+      }
+    }
+
     function showWelcomeModalIfFirstVisit() {
       const seen = localStorage.getItem(STORAGE_KEY_TOUR_SEEN);
       if (seen === "1") return;
+      syncDynamicTotalLabels();
       const modal = document.getElementById("tutorial-welcome-modal");
       if (!modal) return;
       modal.classList.remove("hidden");
@@ -3844,6 +3878,7 @@
 
       document.getElementById("btn-refresh-sheet")?.addEventListener("click", async () => {
         await fetchOfficialSheetData(true);
+        syncDynamicTotalLabels();
         populateFilterControls();
         applyFilters();
       });
@@ -3939,6 +3974,7 @@
       loadSelectionFromStorage();
       bindEvents();
       await fetchOfficialSheetData(false);
+      syncDynamicTotalLabels();
       populateFilterControls();
       applyFilters();
       showWelcomeModalIfFirstVisit();
