@@ -56,9 +56,6 @@
       </div>
 
       <div class="shrink-0 self-start lg:self-center flex flex-wrap items-center gap-2">
-        <!-- Selo Juventude em Tempo Integral -->
-        <div id="header-eemti-logo" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-xl bg-white/95 shadow-xs border border-white/40" aria-label="Juventude em Tempo Integral"></div>
-
         <button
           id="btn-open-faq"
           type="button"
@@ -309,12 +306,12 @@
         id="btn-refresh-sheet"
         type="button"
         title="Clique para sincronizar novamente com a planilha oficial"
-        class="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-700 underline underline-offset-2 transition cursor-pointer text-left sm:text-right"
+        class="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-700 underline underline-offset-2 transition cursor-pointer text-left sm:text-right leading-snug"
       >
         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
-        <span id="footer-sync-info">Conectando à base oficial...</span>
+        <span id="footer-sync-info" class="inline-block">Conectando à base oficial...</span>
       </button>
     </div>
   </footer>
@@ -616,16 +613,16 @@
     // CONFIGURAÇÃO DA PLANILHA OFICIAL E LOGOTIPOS EXTERNOS
     // =========================================================================
     const SHEET_ID = "1W94Z7R6LjAMtxC4EuSIisU5l3hnzJKUAK_NyzjgJCGs";
-    const PUBLIC_SITE_URL = "https://seduc.ce.gov.br/catalogo-eletivas";
+    const PUBLIC_SITE_URL = "https://coeti-ce.github.io/catalogo/";
 
     /**
-     * Preencha abaixo com as URLs públicas (PNG com fundo transparente) dos logotipos oficiais.
-     * Enquanto estiverem vazios, o cabeçalho e o rodapé mantêm layout limpo sem imagens provisórias.
+     * URLs diretas (raw.githubusercontent.com) dos logotipos oficiais hospedados na branch images.
      */
     const BRAND_LOGOS = {
-      brasaoColoridoUrl: "", // Ex.: "./assets/brasao-ceara.png"
-      seducBrancoUrl: "",    // Ex.: "./assets/seduc-branco.png"
-      juventudeUrl: ""       // Ex.: "./assets/logo-eemti.png"
+      brasaoColoridoUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/002_marca_horizontal_color.png",
+      seducBrancoUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/marca_horizontal_branca.png",
+      seducVerticalBrancoUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/marca_vertical_branco.png",
+      juventudeVerticalUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/Logo_Juventude_Vertical.png"
     };
 
     function renderBrandLogosInDom() {
@@ -640,24 +637,11 @@
         }
       }
 
-      const headerEemti = document.getElementById("header-eemti-logo");
-      if (headerEemti) {
-        if (BRAND_LOGOS.juventudeUrl) {
-          headerEemti.classList.remove("hidden");
-          headerEemti.classList.add("sm:inline-flex");
-          headerEemti.innerHTML = `<img src="${escapeHtml(BRAND_LOGOS.juventudeUrl)}" alt="Juventude em Tempo Integral" class="h-7 w-auto object-contain" onerror="this.parentElement.classList.add('hidden')" />`;
-        } else {
-          headerEemti.classList.add("hidden");
-          headerEemti.classList.remove("sm:inline-flex");
-          headerEemti.innerHTML = "";
-        }
-      }
-
       const footerCrest = document.getElementById("footer-crest-logo");
       if (footerCrest) {
         if (BRAND_LOGOS.brasaoColoridoUrl) {
           footerCrest.classList.remove("hidden");
-          footerCrest.innerHTML = `<img src="${escapeHtml(BRAND_LOGOS.brasaoColoridoUrl)}" alt="Brasão do Estado do Ceará" class="h-9 w-auto object-contain" onerror="this.parentElement.classList.add('hidden')" />`;
+          footerCrest.innerHTML = `<img src="${escapeHtml(BRAND_LOGOS.brasaoColoridoUrl)}" alt="Governo do Estado do Ceará - Secretaria da Educação" class="h-9 sm:h-10 w-auto object-contain" onerror="this.parentElement.classList.add('hidden')" />`;
         } else {
           footerCrest.classList.add("hidden");
           footerCrest.innerHTML = "";
@@ -673,7 +657,7 @@
         const blob = await res.blob();
         return await new Promise(resolve => {
           const reader = new FileReader();
-          reader.onloadend = () => resolve(reader.result);
+          reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : null);
           reader.onerror = () => resolve(null);
           reader.readAsDataURL(blob);
         });
@@ -682,42 +666,15 @@
       }
     }
 
-    const STORAGE_KEY_SELECTION = "seduc_catalogo_selecao_v1";
-    const STORAGE_KEY_CACHE_ITEMS = "seduc_catalogo_cache_items_v3";
-    const STORAGE_KEY_CACHE_LOGOS = "seduc_catalogo_cache_logos_v3";
-    const STORAGE_KEY_CACHE_DEPOIMENTOS = "seduc_catalogo_cache_depoimentos_v2";
-    const STORAGE_KEY_CACHE_FAQ = "seduc_catalogo_cache_faq_v2";
-    const STORAGE_KEY_CACHE_EXPEDIENTE = "seduc_catalogo_cache_expediente_v1";
-    const STORAGE_KEY_CACHE_PARCEIROS = "seduc_catalogo_cache_parceiros_v2";
-    const STORAGE_KEY_LAST_SYNC = "seduc_catalogo_last_sync_v2";
-    const STORAGE_KEY_TOUR_SEEN = "seduc_catalogo_tour_seen_v1";
-
-    const DEFAULT_FAQ_ITEMS = [
-      {
-        pergunta: "O que são os Componentes Curriculares Eletivos (CCEs) e os Clubes Estudantis?",
-        resposta: "São unidades curriculares da parte diversificada do Ensino Médio em Tempo Integral da SEDUC-CE, planejadas para dialogar com o Projeto de Vida dos estudantes. Enquanto os CCEs são ofertados pelos professores com foco no aprofundamento e na articulação entre áreas do conhecimento, os Clubes Estudantis são espaços de protagonismo juvenil organizados pelos próprios estudantes com apoio docente."
-      },
-      {
-        pergunta: "Qual a diferença entre CCEs e Clubes Estudantis na carga horária e na avaliação?",
-        resposta: "Ambos possuem carga horária semestral de 40 h/a, mas os Clubes Estudantis não possuem matriz rígida de competências e habilidades prévias como os CCEs, priorizando a organização autônoma dos estudantes, a mediação docente e a culminância prática ao final do semestre."
-      },
-      {
-        pergunta: "Como faço para montar e baixar meu próprio catálogo em PDF?",
-        resposta: "Marque as caixas de seleção à esquerda das ementas desejadas na tabela principal (ou clique em '+ Incluir no seu catálogo' dentro de qualquer ementa). Em seguida, clique no botão flutuante 'Gerar o seu catálogo' no canto inferior direito. Se nenhuma ementa estiver marcada, você também pode baixar o 'Gerar catálogo completo' com todas as ofertas."
-      },
-      {
-        pergunta: "Como acesso os fascículos (cadernos pedagógicos) das eletivas?",
-        resposta: "As eletivas que possuem fascículo disponível exibem o ícone verde [check] na coluna 'Fascículo' (você também pode marcar o filtro 'Apenas com fascículos'). Ao abrir a ementa, clique no botão 'Abrir fascículo da eletiva' no rodapé. No PDF gerado, cada ficha com fascículo também traz um QR Code e link direto."
-      },
-      {
-        pergunta: "Qual a diferença entre os botões 'OU' e 'E' nos filtros de Projetos e Palavras-chaves?",
-        resposta: "Na opção 'OU', o catálogo exibe ofertas vinculadas a pelo menos um dos projetos ou tags selecionados. Na opção 'E', o catálogo filtra apenas as ofertas que contemplam simultaneamente todos os critérios marcados."
-      },
-      {
-        pergunta: "Como enviar depoimentos com fotos ou sugerir uma nova ementa?",
-        resposta: "Os formulários oficiais da COETI/SEDUC-CE para envio de relatos/fotos de práticas exitosas ('Mande o seu depoimento') e submissão de novas propostas ('Envie sua ementa') serão disponibilizados em breve diretamente nos botões deste portal."
-      }
-    ];
+    const STORAGE_KEY_SELECTION = "seduc_ce_catalogo_selected_codes_v1";
+    const STORAGE_KEY_TOUR_SEEN = "seduc_ce_catalogo_tour_seen_v1";
+    const STORAGE_KEY_CACHE_ITEMS = "seduc_ce_catalogo_cache_items_v2";
+    const STORAGE_KEY_CACHE_LOGOS = "seduc_ce_catalogo_cache_logos_v2";
+    const STORAGE_KEY_CACHE_DEPOIMENTOS = "seduc_ce_catalogo_cache_depoimentos_v2";
+    const STORAGE_KEY_CACHE_FAQ = "seduc_ce_catalogo_cache_faq_v2";
+    const STORAGE_KEY_CACHE_EXPEDIENTE = "seduc_ce_catalogo_cache_expediente_v1";
+    const STORAGE_KEY_CACHE_PARCEIROS = "seduc_ce_catalogo_cache_parceiros_v1";
+    const STORAGE_KEY_LAST_SYNC = "seduc_ce_catalogo_last_sync_v2";
 
     const DEFAULT_EXPEDIENTE_ITEMS = [
       { grupo: "Gestão Superior", nome: "Elmano de Freitas da Costa", cargo: "Governador" },
@@ -742,9 +699,33 @@
       { grupo: "Acompanhamento e Supervisão (CEDTI/COETI/SEDUC)", nome: "Roserlany Francelino Gomes", cargo: "" }
     ];
 
-    /**
-     * Ordem oficial do menu de Áreas do Conhecimento / Eixos
-     */
+    const DEFAULT_FAQ_ITEMS = [
+      {
+        pergunta: "O que são os Componentes Curriculares Eletivos (CCEs) e os Clubes Estudantis?",
+        resposta: "São unidades curriculares da parte diversificada do Ensino Médio em Tempo Integral da rede estadual do Ceará. Os CCEs ampliam e aprofundam aprendizagens das áreas do conhecimento e da Formação Profissional, enquanto os Clubes Estudantis são organizados a partir do protagonismo dos próprios estudantes com mediação docente."
+      },
+      {
+        pergunta: "Como posso montar e baixar um catálogo personalizado em PDF?",
+        resposta: "Marque as caixas de seleção à esquerda das ofertas desejadas na lista principal (ou dentro da janela de detalhes de cada ementa) e clique no botão flutuante 'Gerar o seu catálogo' no canto inferior direito. O PDF inclui capa institucional, expediente, apresentação, índices clicáveis, fichas detalhadas, QR Codes dos fascículos e perguntas frequentes."
+      },
+      {
+        pergunta: "Posso gerar o PDF completo com todas as 481 ementas?",
+        resposta: "Sim! Quando nenhuma oferta estiver marcada na lista, o botão flutuante exibe 'Gerar catálogo completo' e gera o documento integral organizado por Área do Conhecimento e Eixo."
+      },
+      {
+        pergunta: "O que significa o ícone na coluna 'Fascículo'?",
+        resposta: "O ícone verde indica que a unidade curricular possui material pedagógico de apoio (fascículo) disponível para acesso direto pelo botão 'Abrir fascículo da eletiva' na janela da ementa ou pelo QR Code impresso no PDF."
+      },
+      {
+        pergunta: "Como funcionam os filtros combinados de Projetos SEDUC-CE e Palavras-chaves?",
+        resposta: "Você pode selecionar múltiplos projetos ou palavras-chaves e escolher o modo de combinação: 'OU' exibe ofertas vinculadas a pelo menos um dos critérios marcados; 'E' exibe apenas ofertas que atendem simultaneamente a todos os critérios marcados."
+      },
+      {
+        pergunta: "Como funciona a aba 'Depoimentos & Vivências'?",
+        resposta: "Dentro de cada ementa, a aba 'Depoimentos & Vivências' reúne relatos e registros fotográficos enviados por professores e estudantes das escolas estaduais que já desenvolveram aquela eletiva ou clube."
+      }
+    ];
+
     const AREA_ORDER = [
       "Linguagens e suas Tecnologias",
       "Matemática e suas Tecnologias",
@@ -754,41 +735,38 @@
       "Clube Estudantil"
     ];
 
-    /**
-     * Paleta oficial por Área do Conhecimento / Eixo (aplicada no site e no PDF)
-     */
     const AREA_PALETTES = {
+      "Linguagens e suas Tecnologias": {
+        hex: "#1D4ED8",
+        rgb: [29, 78, 216],
+        lightRgb: [239, 246, 255],
+        headerGradient: "linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%)",
+        badgeClass: "bg-blue-100 text-blue-900 border-blue-200",
+        accentTextClass: "text-blue-800",
+        btnClass: "bg-blue-700 hover:bg-blue-800 text-white"
+      },
       "Matemática e suas Tecnologias": {
-        hex: "#6B21A8",
-        rgb: [107, 33, 168],
-        lightRgb: [243, 232, 255],
-        headerGradient: "linear-gradient(135deg, #581C87 0%, #7E22CE 100%)",
+        hex: "#6D28D9",
+        rgb: [109, 40, 217],
+        lightRgb: [245, 243, 255],
+        headerGradient: "linear-gradient(135deg, #4C1D95 0%, #7C3AED 100%)",
         badgeClass: "bg-purple-100 text-purple-900 border-purple-200",
         accentTextClass: "text-purple-800",
         btnClass: "bg-purple-700 hover:bg-purple-800 text-white"
       },
-      "Linguagens e suas Tecnologias": {
-        hex: "#1D8A99",
-        rgb: [29, 138, 153],
-        lightRgb: [224, 244, 247],
-        headerGradient: "linear-gradient(135deg, #166E7A 0%, #229FB0 100%)",
-        badgeClass: "bg-cyan-100 text-cyan-950 border-cyan-300",
-        accentTextClass: "text-cyan-800",
-        btnClass: "bg-cyan-700 hover:bg-cyan-800 text-white"
-      },
       "Ciências da Natureza e suas Tecnologias": {
-        hex: "#4D7C0F",
-        rgb: [77, 124, 15],
-        lightRgb: [236, 252, 203],
-        headerGradient: "linear-gradient(135deg, #3F6212 0%, #65A30D 100%)",
-        badgeClass: "bg-lime-100 text-lime-950 border-lime-300",
-        accentTextClass: "text-lime-800",
-        btnClass: "bg-lime-700 hover:bg-lime-800 text-white"
+        hex: "#047857",
+        rgb: [4, 120, 87],
+        lightRgb: [236, 253, 245],
+        headerGradient: "linear-gradient(135deg, #064E3B 0%, #059669 100%)",
+        badgeClass: "bg-emerald-100 text-emerald-900 border-emerald-200",
+        accentTextClass: "text-emerald-800",
+        btnClass: "bg-emerald-700 hover:bg-emerald-800 text-white"
       },
       "Ciências Humanas e Sociais Aplicadas": {
         hex: "#C2410C",
         rgb: [194, 65, 12],
-        lightRgb: [255, 237, 213],
+        lightRgb: [255, 247, 237],
         headerGradient: "linear-gradient(135deg, #9A3412 0%, #EA580C 100%)",
         badgeClass: "bg-orange-100 text-orange-950 border-orange-200",
         accentTextClass: "text-orange-800",
@@ -957,77 +935,37 @@
 
     function generateQrDataUrl(text, foregroundHex = "#064E3B", size = 180) {
       try {
-        if (typeof window.QRious === "undefined" || !text) return null;
-        const qr = new window.QRious({
-          value: String(text),
+        if (typeof QRious === "undefined") return null;
+        const qr = new QRious({
+          value: String(text || ""),
           size,
-          level: "M",
           foreground: foregroundHex,
-          background: "#FFFFFF"
+          background: "#FFFFFF",
+          level: "M"
         });
         return qr.toDataURL("image/png");
       } catch (e) {
+        console.warn("Falha ao gerar QR Code:", e);
         return null;
       }
     }
 
+    function splitProjects(raw) {
+      const text = String(raw || "").trim();
+      if (!text) return [];
+      // Protege vírgulas internas dentro de parênteses (ex.: "Programa LEVE (Liderança, Engajamento...)")
+      const protectedText = text.replace(/\([^)]*\)/g, match => match.replace(/,/g, "\u0001"));
+      return protectedText
+        .split(/[,;\n|]+/)
+        .map(s => s.replace(/\u0001/g, ",").trim())
+        .filter(Boolean);
+    }
+
     function splitKeywords(raw) {
       return String(raw || "")
-        .split(/[,;|]+/)
-        .map(t => t.trim())
+        .split(/[,;\n|]+/)
+        .map(s => s.trim())
         .filter(Boolean);
-    }
-
-    function splitProjects(raw) {
-      return String(raw || "")
-        .split(/[,;|]+/)
-        .map(t => t.trim())
-        .filter(Boolean);
-    }
-
-    function formatSyncDateTime(dateObj) {
-      const pad = n => String(n).padStart(2, "0");
-      return `${pad(dateObj.getDate())}/${pad(dateObj.getMonth() + 1)}/${dateObj.getFullYear()} às ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
-    }
-
-    function updateFooterSyncDisplay(count, syncLabel) {
-      const footerEl = document.getElementById("footer-sync-info");
-      if (!footerEl) return;
-      const timeStr = syncLabel || localStorage.getItem(STORAGE_KEY_LAST_SYNC) || formatSyncDateTime(new Date());
-      footerEl.textContent = `Última sincronização: ${timeStr} (${count} registros)`;
-    }
-
-    function showToast(message, type = "info") {
-      const container = document.getElementById("toast-container");
-      if (!container) return;
-      const toast = document.createElement("div");
-      const palette =
-        type === "success"
-          ? "bg-emerald-900 text-white border-emerald-700"
-          : type === "error"
-          ? "bg-rose-900 text-white border-rose-700"
-          : "bg-slate-900 text-white border-slate-700";
-      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium shadow-lg transition-all duration-300 ${palette}`;
-      toast.textContent = message;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = "0";
-        toast.style.transform = "translateY(6px)";
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
-    }
-
-    function loadSelectionFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_SELECTION);
-        if (!raw) return;
-        const arr = JSON.parse(raw);
-        if (Array.isArray(arr)) {
-          state.selectedCodes = new Set(arr.map(String));
-        }
-      } catch (e) {
-        console.warn("Não foi possível ler seleção salva:", e);
-      }
     }
 
     function saveSelectionToStorage() {
@@ -1038,12 +976,59 @@
       }
     }
 
+    function loadSelectionFromStorage() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_SELECTION) || "[]");
+        if (Array.isArray(raw)) {
+          state.selectedCodes = new Set(raw.filter(Boolean));
+        }
+      } catch (e) {
+        state.selectedCodes = new Set();
+      }
+    }
+
+    function formatSyncDateTime(dateObj) {
+      const d = dateObj instanceof Date ? dateObj : new Date();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      return `${dd}/${mm}/${yyyy} às ${hh}:${min}`;
+    }
+
+    function updateFooterSyncDisplay(totalCount, customTimeLabel = null) {
+      const footerEl = document.getElementById("footer-sync-info");
+      if (!footerEl) return;
+      const savedTime = customTimeLabel || localStorage.getItem(STORAGE_KEY_LAST_SYNC) || formatSyncDateTime(new Date());
+      footerEl.innerHTML = `Última sincronização: ${escapeHtml(savedTime)}<br />(${totalCount} ofertas) • Sincronizar`;
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const toast = document.createElement("div");
+      const colorCls =
+        type === "success"
+          ? "bg-emerald-900 text-white border-emerald-700"
+          : type === "error"
+            ? "bg-rose-800 text-white border-rose-600"
+            : "bg-slate-900 text-white border-slate-700";
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-xl border transition-all duration-300 ${colorCls}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
     // =========================================================================
-    // LEITURA DA PLANILHA OFICIAL DO GOOGLE DRIVE (GVIZ JSONP + FALLBACK)
+    // LEITURA DIRETA DA PLANILHA OFICIAL VIA GOOGLE VISUALIZATION (JSONP/GVIZ)
     // =========================================================================
-    function fetchSheetTabGviz(sheetName) {
+    function fetchSheetTabGviz(sheetName, timeoutMs = 15000) {
       return new Promise((resolve, reject) => {
-        const cbName = `__gviz_cb_${sheetName.replace(/[^a-zA-Z0-9]/g, "_")}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+        const cbName = `__gvizCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
         const script = document.createElement("script");
         let settled = false;
 
@@ -1057,14 +1042,14 @@
           settled = true;
           cleanup();
           reject(new Error(`Tempo esgotado ao ler a aba "${sheetName}".`));
-        }, 12000);
+        }, timeoutMs);
 
         window[cbName] = response => {
           if (settled) return;
           settled = true;
           clearTimeout(timer);
           cleanup();
-          if (!response || response.status === "error") {
+          if (!response || response.status === "error" || !response.table) {
             reject(new Error(`Erro retornado pelo Google Sheets na aba "${sheetName}".`));
             return;
           }
@@ -2696,11 +2681,11 @@
       await new Promise(resolve => setTimeout(resolve, 60));
 
       try {
-        // Carrega os logotipos externos configurados em BRAND_LOGOS (se preenchidos)
-        const [crestColorPng, seducWhitePng, juventudePng] = await Promise.all([
-          fetchImageAsDataUrl(BRAND_LOGOS.brasaoColoridoUrl),
+        // Carrega os logotipos externos configurados em BRAND_LOGOS
+        const [seducVerticalWhitePng, seducWhitePng, juventudeVerticalPng] = await Promise.all([
+          fetchImageAsDataUrl(BRAND_LOGOS.seducVerticalBrancoUrl),
           fetchImageAsDataUrl(BRAND_LOGOS.seducBrancoUrl),
-          fetchImageAsDataUrl(BRAND_LOGOS.juventudeUrl)
+          fetchImageAsDataUrl(BRAND_LOGOS.juventudeVerticalUrl)
         ]);
 
         const { jsPDF } = window.jspdf;
@@ -2725,78 +2710,76 @@
             .replace(/↗/g, "");
 
         // =====================================================================
-        // PÁGINA 1: CAPA INSTITUCIONAL
+        // PÁGINA 1: CAPA INSTITUCIONAL (ECONÔMICA EM TINTA + FAIXA SUPERIOR VERDE)
         // =====================================================================
-        doc.setFillColor(6, 78, 59);
-        doc.rect(0, 0, pageW, pageH, "F");
-
-        doc.setFillColor(13, 148, 136);
-        doc.rect(0, 0, 10, pageH, "F");
-        doc.setFillColor(245, 158, 11);
-        doc.rect(10, 0, 2.5, pageH, "F");
+        const coverCenterX = pageW / 2;
 
         doc.setFillColor(255, 255, 255);
-        doc.roundedRect(22, 20, pageW - 34, pageH - 40, 6, 6, "F");
+        doc.rect(0, 0, pageW, pageH, "F");
 
-        const coverCenterX = 22 + (pageW - 34) / 2;
-        let cy = 36;
+        const topBandH = 62;
+        doc.setFillColor(6, 78, 59);
+        doc.rect(0, 0, pageW, topBandH, "F");
+        doc.setFillColor(13, 148, 136);
+        doc.rect(0, topBandH, pageW, 2.2, "F");
+        doc.setFillColor(245, 158, 11);
+        doc.rect(0, topBandH + 2.2, pageW, 1.2, "F");
 
-        if (crestColorPng) {
-          doc.addImage(crestColorPng, "PNG", coverCenterX - 13, cy, 26, 26);
-          cy += 33;
+        if (seducVerticalWhitePng) {
+          doc.addImage(seducVerticalWhitePng, "PNG", coverCenterX - 26, 7, 52, 46);
         } else {
-          cy += 6;
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(12);
+          doc.setTextColor(255, 255, 255);
+          doc.text("GOVERNO DO ESTADO DO CEARÁ", coverCenterX, 27, { align: "center" });
+          doc.setFontSize(10);
+          doc.text("SECRETARIA DA EDUCAÇÃO (SEDUC-CE)", coverCenterX, 34, { align: "center" });
         }
 
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(11);
-        doc.setTextColor(6, 78, 59);
-        doc.text("GOVERNO DO ESTADO DO CEARÁ", coverCenterX, cy, { align: "center" });
-        cy += 5.5;
+        let cy = topBandH + 14;
+        doc.setFont("helvetica", "semibold");
         doc.setFontSize(9.5);
         doc.setTextColor(71, 85, 105);
-        doc.text("SECRETARIA DA EDUCAÇÃO (SEDUC-CE)", coverCenterX, cy, { align: "center" });
-        cy += 4.5;
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(8.5);
         doc.text("Coordenadoria de Educação em Tempo Integral – COETI", coverCenterX, cy, { align: "center" });
 
-        cy += 10;
-        doc.setDrawColor(203, 213, 225);
+        cy += 8;
+        doc.setDrawColor(226, 232, 240);
         doc.setLineWidth(0.4);
-        doc.line(42, cy, pageW - 30, cy);
-        cy += 14;
+        doc.line(34, cy, pageW - 34, cy);
+        cy += 12;
 
-        if (juventudePng) {
-          doc.addImage(juventudePng, "PNG", coverCenterX - 36, cy, 72, 28);
-          cy += 36;
+        if (juventudeVerticalPng) {
+          doc.addImage(juventudeVerticalPng, "PNG", coverCenterX - 23, cy, 46, 56);
+          cy += 65;
+        } else {
+          cy += 8;
         }
 
         doc.setFillColor(236, 253, 245);
-        doc.roundedRect(coverCenterX - 46, cy, 92, 8, 4, 4, "F");
+        doc.roundedRect(coverCenterX - 48, cy, 96, 8.5, 4, 4, "F");
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(8);
+        doc.setFontSize(8.2);
         doc.setTextColor(6, 95, 70);
-        doc.text("ENSINO MÉDIO EM TEMPO INTEGRAL • 2026", coverCenterX, cy + 5.3, { align: "center" });
+        doc.text("ENSINO MÉDIO EM TEMPO INTEGRAL • 2026", coverCenterX, cy + 5.6, { align: "center" });
         cy += 18;
 
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(18);
+        doc.setFontSize(19);
         doc.setTextColor(15, 23, 42);
         const coverTitleLines = doc.splitTextToSize(
           isFullCatalog
             ? "Catálogo Oficial de Componentes Curriculares Eletivos e Clubes Estudantis"
             : "Catálogo Personalizado de Componentes Curriculares Eletivos e Clubes Estudantis",
-          pageW - 56
+          pageW - 44
         );
         for (const ctl of coverTitleLines) {
           doc.text(ctl, coverCenterX, cy, { align: "center" });
-          cy += 8;
+          cy += 8.5;
         }
 
         cy += 4;
         doc.setFont("helvetica", "normal");
-        doc.setFontSize(10.5);
+        doc.setFontSize(11);
         doc.setTextColor(71, 85, 105);
         doc.text(
           isFullCatalog
@@ -2807,10 +2790,13 @@
           { align: "center" }
         );
 
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.3);
+        doc.line(34, pageH - 24, pageW - 34, pageH - 24);
         doc.setFont("helvetica", "normal");
         doc.setFontSize(8.5);
         doc.setTextColor(100, 116, 139);
-        doc.text(`Fortaleza – CE • Gerado em ${formatSyncDateTime(new Date())}`, coverCenterX, pageH - 28, { align: "center" });
+        doc.text(`Fortaleza – CE • Gerado em ${formatSyncDateTime(new Date())}`, coverCenterX, pageH - 16, { align: "center" });
 
         // =====================================================================
         // PÁGINA 2: EXPEDIENTE INSTITUCIONAL
@@ -3204,12 +3190,12 @@
 
           let headerTextX = margin;
           if (seducWhitePng) {
-            doc.addImage(seducWhitePng, "PNG", margin, 4.2, 46, 15.8);
-            headerTextX = margin + 50;
+            doc.addImage(seducWhitePng, "PNG", margin, 7.1, 34, 10.8);
+            headerTextX = margin + 38;
           }
 
           const hasPartnerHeader = Boolean(itemParceiro && itemParceiro.parceiro);
-          const headerTextMaxW = hasPartnerHeader ? pageW - headerTextX - 58 : pageW - headerTextX - margin;
+          const headerTextMaxW = hasPartnerHeader ? pageW - headerTextX - 48 : pageW - headerTextX - margin;
 
           doc.setFont("helvetica", "bold");
           doc.setFontSize(10);
