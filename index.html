@@ -1,0 +1,3965 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Componentes Curriculares Eletivos e Clubes Estudantis — SEDUC-CE</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- jsPDF para geração direta do PDF detalhado (1 por página com capa, apresentação e índice agrupado) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- QRious para geração local de QR Codes em Base64 sem problemas de CORS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Cabeçalho Institucional Enxuto -->
+  <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-3.5 sm:gap-4">
+        <!-- Brasão SEDUC-CE Monocromático Branco -->
+        <div id="header-seduc-logo" class="shrink-0 flex items-center gap-2.5 pr-3 border-r border-white/15" aria-label="Governo do Estado do Ceará - Secretaria da Educação"></div>
+
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-emerald-100 text-[11px] font-medium tracking-wide">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            ENSINO MÉDIO EM TEMPO INTEGRAL • COETI
+          </div>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight leading-snug">
+            Catálogo de Componentes Curriculares Eletivos e Clubes Estudantis
+          </h1>
+        </div>
+      </div>
+
+      <div class="shrink-0 self-start lg:self-center flex flex-wrap items-center gap-2">
+        <!-- Selo Juventude em Tempo Integral -->
+        <div id="header-eemti-logo" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-xl bg-white/95 shadow-xs border border-white/40" aria-label="Juventude em Tempo Integral"></div>
+
+        <button
+          id="btn-open-faq"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold border border-white/20 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Perguntas frequentes</span>
+        </button>
+
+        <button
+          id="btn-submit-ementa-header"
+          type="button"
+          disabled
+          title="Em breve você poderá enviar sugestões de novas ementas pelo formulário oficial"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 text-white/75 text-xs sm:text-sm font-semibold border border-white/15 cursor-not-allowed"
+        >
+          <span>+ Envie sua ementa</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-400/20 text-amber-200 border border-amber-300/30">
+            Em breve!
+          </span>
+        </button>
+
+        <button
+          id="btn-open-tutorial"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold border border-white/20 transition cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-900 font-extrabold text-xs inline-flex items-center justify-center">?</span>
+          <span>Tutorial</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+    <!-- Painel de Filtros Combinados -->
+    <section id="filters-panel" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+          </svg>
+          <h2 class="text-base font-bold text-slate-800">Filtros de Pesquisa</h2>
+        </div>
+        <button id="btn-reset-filters" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 self-start sm:self-auto transition cursor-pointer">
+          Limpar todos os filtros
+        </button>
+      </div>
+
+      <!-- Linha 1: Busca Textual + Área do Conhecimento + Apenas com fascículos / parceiros -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        <div class="md:col-span-5">
+          <label for="search-input" class="block text-xs font-semibold text-slate-600 mb-1.5">
+            Buscar por Código, Título, Objetivos, Objetos ou Referências
+          </label>
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Ex.: MAT005, robótica, astronomia, xadrez, teatro (com ou sem acento)..."
+              class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 transition"
+            />
+          </div>
+        </div>
+
+        <div class="md:col-span-3">
+          <label for="filter-area" class="block text-xs font-semibold text-slate-600 mb-1.5">
+            Área do Conhecimento / Eixo
+          </label>
+          <select id="filter-area" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 transition">
+            <option value="">Todas as áreas / eixos</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label for="filter-fasciculo-only" class="flex items-center gap-2 px-3 py-2.5 bg-slate-50 hover:bg-emerald-50/60 border border-slate-200 rounded-xl cursor-pointer transition select-none">
+            <input
+              id="filter-fasciculo-only"
+              type="checkbox"
+              class="w-4 h-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600 cursor-pointer shrink-0"
+            />
+            <span class="text-xs sm:text-sm font-medium text-slate-700 leading-tight">Apenas com fascículos</span>
+          </label>
+
+          <label for="filter-parceiros-only" class="flex items-center gap-2 px-3 py-2.5 bg-slate-50 hover:bg-indigo-50/60 border border-slate-200 rounded-xl cursor-pointer transition select-none">
+            <input
+              id="filter-parceiros-only"
+              type="checkbox"
+              class="w-4 h-4 rounded border-slate-300 text-indigo-700 focus:ring-indigo-600 cursor-pointer shrink-0"
+            />
+            <span class="text-xs sm:text-sm font-medium text-slate-700 leading-tight">Apenas de parceiros</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Linha 2: Filtros Retráteis (Projetos SEDUC-CE & Palavras-chaves) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1 items-start">
+
+        <!-- Bloco Retrátil: Projetos SEDUC-CE -->
+        <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl overflow-hidden">
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <button
+              id="toggle-projetos-drawer"
+              type="button"
+              aria-expanded="false"
+              class="flex-1 flex items-center gap-2 text-left text-xs font-bold text-slate-700 uppercase tracking-wide hover:text-emerald-800 transition cursor-pointer"
+            >
+              <svg id="chevron-projetos" class="w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+              <span>Projetos SEDUC-CE</span>
+              <span id="badge-projetos-count" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-700 text-white normal-case">0</span>
+            </button>
+
+            <div class="flex items-center gap-1.5 text-xs shrink-0">
+              <span class="text-slate-500 hidden sm:inline">Combinar:</span>
+              <div class="inline-flex rounded-lg bg-white border border-slate-200 p-0.5">
+                <button type="button" data-logic-group="projetos" data-logic="OR" class="logic-btn px-2 py-0.5 rounded-md font-semibold bg-emerald-700 text-white transition cursor-pointer">OU</button>
+                <button type="button" data-logic-group="projetos" data-logic="AND" class="logic-btn px-2 py-0.5 rounded-md font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">E</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="projetos-drawer-body" class="hidden px-3.5 pb-3.5 pt-2 border-t border-slate-200/70">
+            <div id="projetos-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto custom-scroll pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Bloco Retrátil: Palavras-chaves -->
+        <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl overflow-hidden">
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <button
+              id="toggle-keywords-drawer"
+              type="button"
+              aria-expanded="false"
+              class="flex-1 flex items-center gap-2 text-left text-xs font-bold text-slate-700 uppercase tracking-wide hover:text-emerald-800 transition cursor-pointer"
+            >
+              <svg id="chevron-keywords" class="w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+              <span>Palavras-chaves</span>
+              <span id="badge-keywords-count" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-700 text-white normal-case">0</span>
+            </button>
+
+            <div class="flex items-center gap-1.5 text-xs shrink-0">
+              <span class="text-slate-500 hidden sm:inline">Combinar:</span>
+              <div class="inline-flex rounded-lg bg-white border border-slate-200 p-0.5">
+                <button type="button" data-logic-group="keywords" data-logic="OR" class="logic-btn px-2 py-0.5 rounded-md font-semibold bg-emerald-700 text-white transition cursor-pointer">OU</button>
+                <button type="button" data-logic-group="keywords" data-logic="AND" class="logic-btn px-2 py-0.5 rounded-md font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">E</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="keywords-drawer-body" class="hidden px-3.5 pb-3.5 pt-2.5 border-t border-slate-200/70 space-y-2">
+            <input
+              id="keyword-filter-input"
+              type="text"
+              placeholder="Filtrar lista de palavras-chaves..."
+              class="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+            />
+            <div id="keywords-tags" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto custom-scroll pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chips de Filtros Ativos -->
+      <div id="active-filters-bar" class="hidden flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+        <span class="text-xs font-semibold text-slate-500">Filtros ativos:</span>
+        <div id="active-filters-chips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Tabela de Resultados -->
+    <section id="catalog-table-section" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div class="px-4 sm:px-6 py-3 bg-slate-50/70 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="space-y-0.5">
+          <div id="filtered-count-banner" class="text-xs sm:text-sm font-bold text-emerald-900">
+            Carregando ofertas...
+          </div>
+          <p class="text-xs text-slate-600">
+            Clique em qualquer linha para abrir a <strong>ementa completa</strong>. Use as caixas à esquerda para montar seu catálogo PDF.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-600 shrink-0">
+          <label for="page-size-select" class="font-medium">Itens por página:</label>
+          <select id="page-size-select" class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600/30">
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+            <option value="500">Todos (481)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+              <th id="th-select-col" class="py-3 pl-4 pr-2 w-10 text-center">
+                <input id="checkbox-page-all" type="checkbox" title="Selecionar todos da página atual" class="w-4 h-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600 cursor-pointer" />
+              </th>
+              <th class="py-3 px-3 w-24">Código</th>
+              <th class="py-3 px-3">Unidade Curricular Eletiva / Clube</th>
+              <th class="py-3 px-3 hidden md:table-cell">Área / Eixo</th>
+              <th class="py-3 px-3 hidden lg:table-cell w-64">Projetos</th>
+              <th class="py-3 pl-3 pr-4 w-24 text-center">Fascículo</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-tbody" class="divide-y divide-slate-100 text-sm">
+            <tr>
+              <td colspan="6" class="py-12 text-center text-slate-500">
+                Carregando ofertas oficiais da planilha SEDUC-CE...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginação -->
+      <div class="px-4 sm:px-6 py-3.5 bg-slate-50/70 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div id="pagination-info" class="text-xs text-slate-600 font-medium">Exibindo 0–0 de 0</div>
+        <div id="pagination-controls" class="flex items-center gap-1.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé Institucional e Sincronização Clicável -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-8 pt-4 border-t border-slate-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-500">
+    <div class="flex items-center gap-3">
+      <div id="footer-crest-logo" class="shrink-0" aria-hidden="true"></div>
+      <div class="space-y-0.5">
+        <div class="font-semibold text-slate-700">Secretaria da Educação do Estado do Ceará (SEDUC-CE)</div>
+        <div class="text-slate-500">
+          Este catálogo interativo foi idealizado e desenvolvido pela Coordenadoria de Educação em Tempo Integral – COETI.
+        </div>
+      </div>
+    </div>
+    <div class="shrink-0 self-start sm:self-center">
+      <button
+        id="btn-refresh-sheet"
+        type="button"
+        title="Clique para sincronizar novamente com a planilha oficial"
+        class="inline-flex items-center gap-1.5 text-slate-500 hover:text-emerald-700 underline underline-offset-2 transition cursor-pointer text-left sm:text-right"
+      >
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span id="footer-sync-info">Conectando à base oficial...</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Botão Flutuante de Geração de Catálogo + Limpar Seleção -->
+  <div id="floating-pdf-controls" class="fixed bottom-5 right-5 z-40 flex items-center gap-2">
+    <button
+      id="btn-clear-selection"
+      type="button"
+      title="Limpar seleção"
+      aria-label="Limpar seleção"
+      class="hidden w-11 h-11 rounded-full bg-slate-800 hover:bg-rose-700 text-white shadow-xl border border-white/15 items-center justify-center font-bold text-base transition cursor-pointer"
+    >
+      ×
+    </button>
+    <button
+      id="btn-generate-pdf"
+      type="button"
+      class="inline-flex items-center gap-2.5 px-5 py-3 rounded-full text-sm font-semibold text-white bg-teal-800 hover:bg-teal-900 disabled:bg-slate-400 disabled:text-slate-100 disabled:cursor-wait shadow-xl border border-white/15 transition cursor-pointer"
+    >
+      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+      <span id="btn-generate-pdf-label">Gerar catálogo completo (0 itens)</span>
+    </button>
+  </div>
+
+  <!-- Modal de Perguntas Frequentes (FAQ) -->
+  <div
+    id="faq-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-5"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="faq-modal-title"
+  >
+    <div class="bg-white w-full max-w-3xl max-h-[88vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-5 sm:px-7 py-4 bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white flex items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-200">Central de Ajuda • COETI / SEDUC-CE</span>
+          <h3 id="faq-modal-title" class="text-lg sm:text-xl font-bold leading-snug">Perguntas Frequentes (FAQ)</h3>
+        </div>
+        <button
+          id="btn-close-faq"
+          type="button"
+          aria-label="Fechar perguntas frequentes"
+          class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition shrink-0 cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="faq-modal-body" class="p-5 sm:p-7 overflow-y-auto custom-scroll space-y-3 text-sm text-slate-700"></div>
+      <div class="px-5 sm:px-7 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end">
+        <button
+          id="btn-close-faq-footer"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-200 hover:bg-slate-300 text-slate-700 transition cursor-pointer"
+        >
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Ficha Detalhada + Aba de Depoimentos -->
+  <div
+    id="detail-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-5"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div id="detail-modal-card" class="bg-white w-full max-w-5xl max-h-[92vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <!-- Cabeçalho colorido dinamicamente pela Área -->
+      <div id="modal-header-banner" class="px-5 sm:px-7 py-4 sm:py-5 bg-gradient-to-r from-emerald-900 to-teal-800 text-white flex items-start justify-between gap-4 transition-colors duration-200">
+        <div class="space-y-1.5 flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="modal-code" class="px-2.5 py-0.5 rounded-lg bg-white/15 font-mono text-xs font-bold tracking-wider"></span>
+            <span id="modal-modalidade" class="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-black/20 text-white"></span>
+            <span id="modal-ch" class="px-2.5 py-0.5 rounded-lg bg-white/15 text-xs font-medium"></span>
+          </div>
+          <h3 id="modal-title" class="text-lg sm:text-xl font-bold leading-snug"></h3>
+          <p id="modal-area" class="text-xs text-white/85"></p>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div id="modal-parceiro-badge" class="hidden"></div>
+          <button
+            id="btn-close-modal"
+            type="button"
+            aria-label="Fechar janela"
+            class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition shrink-0 cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Abas Internas: Ementa Completa vs Depoimentos vs Sobre o Parceiro -->
+      <div class="px-5 sm:px-7 pt-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2 overflow-visible">
+        <button
+          id="tab-btn-ementa"
+          type="button"
+          class="px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-t border-x border-slate-200 bg-white text-slate-900 -mb-px transition cursor-pointer shrink-0"
+        >
+          Ementa Curricular
+        </button>
+        <button
+          id="tab-btn-depoimentos"
+          type="button"
+          class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 hover:text-slate-900 inline-flex items-center gap-2 transition cursor-pointer shrink-0"
+        >
+          <span>Depoimentos &amp; Vivências</span>
+          <span id="tab-depoimentos-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">0</span>
+        </button>
+        <button
+          id="tab-btn-parceiro"
+          type="button"
+          class="hidden px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 hover:text-slate-900 inline-flex items-center gap-2 transition cursor-pointer shrink-0"
+        >
+          <span>Sobre o Parceiro</span>
+        </button>
+      </div>
+
+      <!-- Corpo da Aba 1: Ementa Completa -->
+      <div id="modal-body-ementa" class="p-5 sm:p-7 overflow-y-auto custom-scroll space-y-5 text-sm text-slate-700 flex-1"></div>
+
+      <!-- Corpo da Aba 2: Depoimentos -->
+      <div id="modal-body-depoimentos" class="hidden p-5 sm:p-7 overflow-y-auto custom-scroll space-y-5 text-sm text-slate-700 flex-1"></div>
+
+      <!-- Corpo da Aba 3: Sobre o Parceiro -->
+      <div id="modal-body-parceiro" class="hidden p-5 sm:p-7 overflow-y-auto custom-scroll space-y-5 text-sm text-slate-700 flex-1"></div>
+
+      <!-- Rodapé do Modal (responsivo no celular: 1 linha simétrica sem Fechar redundante) -->
+      <div class="px-4 sm:px-7 py-3 sm:py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div id="modal-fasciculo-slot" class="flex flex-wrap items-center gap-2"></div>
+        <div class="flex items-center gap-2 ml-auto">
+          <button
+            id="btn-modal-toggle-select"
+            type="button"
+            class="justify-center inline-flex items-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-center"
+          >
+            + Incluir no seu catálogo
+          </button>
+          <button
+            id="btn-close-modal-footer"
+            type="button"
+            class="hidden sm:inline-flex px-4 py-2 rounded-xl text-sm font-medium bg-slate-200 hover:bg-slate-300 text-slate-700 transition cursor-pointer"
+          >
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox para Expansão de Fotos dos Depoimentos -->
+  <div
+    id="photo-lightbox"
+    class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/90 backdrop-blur-xs p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Visualizador de fotos"
+  >
+    <button
+      id="btn-lightbox-close"
+      type="button"
+      aria-label="Fechar foto"
+      class="absolute top-4 right-4 z-10 p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition cursor-pointer"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <button
+      id="btn-lightbox-prev"
+      type="button"
+      aria-label="Foto anterior"
+      class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full bg-white/15 hover:bg-white/30 text-white transition cursor-pointer"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+
+    <div class="max-w-4xl max-h-[85vh] flex flex-col items-center gap-3">
+      <img id="lightbox-img" src="" alt="Registro fotográfico ampliado" class="max-h-[75vh] w-auto rounded-2xl shadow-2xl object-contain" />
+      <div class="text-center text-white/90 text-xs sm:text-sm space-y-0.5">
+        <div id="lightbox-caption" class="font-medium"></div>
+        <div id="lightbox-counter" class="text-white/60 text-xs"></div>
+      </div>
+    </div>
+
+    <button
+      id="btn-lightbox-next"
+      type="button"
+      aria-label="Próxima foto"
+      class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full bg-white/15 hover:bg-white/30 text-white transition cursor-pointer"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Janela de Boas-vindas do Tutorial -->
+  <div
+    id="tutorial-welcome-modal"
+    class="fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white max-w-md w-full rounded-3xl shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+      </div>
+      <div class="space-y-1.5">
+        <h3 class="text-lg font-bold text-slate-900">Bem-vindo ao Catálogo de Componentes Curriculares Eletivos e Clubes Estudantis</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Explore as <strong>481 ementas</strong> da rede estadual da SEDUC-CE, leia depoimentos de práticas escolares e <strong>monte seu próprio catálogo</strong> personalizado em PDF.
+        </p>
+        <p class="text-sm text-slate-600">
+          Gostaria de fazer um tour rápido de 1 minuto pelas funcionalidades?
+        </p>
+      </div>
+      <label class="flex items-center gap-2 pt-1 text-xs text-slate-600 cursor-pointer select-none">
+        <input
+          id="checkbox-welcome-dont-show"
+          type="checkbox"
+          class="w-4 h-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600 cursor-pointer"
+        />
+        <span>Não exibir novamente ao abrir o site</span>
+      </label>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button
+          id="btn-tutorial-skip"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+        >
+          Pular por enquanto
+        </button>
+        <button
+          id="btn-tutorial-start"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition cursor-pointer"
+        >
+          Iniciar tutorial
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay, Anel Flutuante e Balão do Tour Guiado -->
+  <div id="tour-backdrop" class="fixed inset-0 z-[60] hidden bg-slate-950/60"></div>
+  <div
+    id="tour-spotlight-ring"
+    class="fixed z-[68] hidden pointer-events-none rounded-2xl border-4 border-amber-400 shadow-[0_0_0_4px_rgba(245,158,11,0.35),0_12px_32px_rgba(0,0,0,0.45)] transition-all duration-200"
+  ></div>
+  <div
+    id="tour-popover"
+    class="fixed z-[69] hidden max-w-sm w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border-2 border-amber-400 p-5 space-y-3"
+  >
+    <div class="flex items-center justify-between gap-2">
+      <span id="tour-step-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">PASSO 1 DE 12</span>
+      <button id="btn-tour-end" type="button" class="text-xs font-semibold text-slate-400 hover:text-slate-700 cursor-pointer">Pular tour</button>
+    </div>
+    <div class="space-y-1">
+      <h4 id="tour-step-title" class="text-base font-bold text-slate-900"></h4>
+      <p id="tour-step-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+    </div>
+    <div class="flex items-center justify-between pt-2">
+      <button
+        id="btn-tour-prev"
+        type="button"
+        class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 transition cursor-pointer"
+      >
+        ← Anterior
+      </button>
+      <button
+        id="btn-tour-next"
+        type="button"
+        class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition cursor-pointer"
+      >
+        Próximo →
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast-container" class="fixed bottom-20 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DA PLANILHA OFICIAL E LOGOTIPOS EXTERNOS
+    // =========================================================================
+    const SHEET_ID = "1W94Z7R6LjAMtxC4EuSIisU5l3hnzJKUAK_NyzjgJCGs";
+    const PUBLIC_SITE_URL = "https://seduc.ce.gov.br/catalogo-eletivas";
+
+    /**
+     * Preencha abaixo com as URLs públicas (PNG com fundo transparente) dos logotipos oficiais.
+     * Enquanto estiverem vazios, o cabeçalho e o rodapé mantêm layout limpo sem imagens provisórias.
+     */
+    const BRAND_LOGOS = {
+      brasaoColoridoUrl: "", // Ex.: "./assets/brasao-ceara.png"
+      seducBrancoUrl: "",    // Ex.: "./assets/seduc-branco.png"
+      juventudeUrl: ""       // Ex.: "./assets/logo-eemti.png"
+    };
+
+    function renderBrandLogosInDom() {
+      const headerSeduc = document.getElementById("header-seduc-logo");
+      if (headerSeduc) {
+        if (BRAND_LOGOS.seducBrancoUrl) {
+          headerSeduc.classList.remove("hidden");
+          headerSeduc.innerHTML = `<img src="${escapeHtml(BRAND_LOGOS.seducBrancoUrl)}" alt="Governo do Estado do Ceará - Secretaria da Educação" class="h-10 sm:h-11 w-auto object-contain" onerror="this.parentElement.classList.add('hidden')" />`;
+        } else {
+          headerSeduc.classList.add("hidden");
+          headerSeduc.innerHTML = "";
+        }
+      }
+
+      const headerEemti = document.getElementById("header-eemti-logo");
+      if (headerEemti) {
+        if (BRAND_LOGOS.juventudeUrl) {
+          headerEemti.classList.remove("hidden");
+          headerEemti.classList.add("sm:inline-flex");
+          headerEemti.innerHTML = `<img src="${escapeHtml(BRAND_LOGOS.juventudeUrl)}" alt="Juventude em Tempo Integral" class="h-7 w-auto object-contain" onerror="this.parentElement.classList.add('hidden')" />`;
+        } else {
+          headerEemti.classList.add("hidden");
+          headerEemti.classList.remove("sm:inline-flex");
+          headerEemti.innerHTML = "";
+        }
+      }
+
+      const footerCrest = document.getElementById("footer-crest-logo");
+      if (footerCrest) {
+        if (BRAND_LOGOS.brasaoColoridoUrl) {
+          footerCrest.classList.remove("hidden");
+          footerCrest.innerHTML = `<img src="${escapeHtml(BRAND_LOGOS.brasaoColoridoUrl)}" alt="Brasão do Estado do Ceará" class="h-9 w-auto object-contain" onerror="this.parentElement.classList.add('hidden')" />`;
+        } else {
+          footerCrest.classList.add("hidden");
+          footerCrest.innerHTML = "";
+        }
+      }
+    }
+
+    async function fetchImageAsDataUrl(url) {
+      if (!url) return null;
+      try {
+        const res = await fetch(url, { mode: "cors" });
+        if (!res.ok) return null;
+        const blob = await res.blob();
+        return await new Promise(resolve => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(blob);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    const STORAGE_KEY_SELECTION = "seduc_catalogo_selecao_v1";
+    const STORAGE_KEY_CACHE_ITEMS = "seduc_catalogo_cache_items_v3";
+    const STORAGE_KEY_CACHE_LOGOS = "seduc_catalogo_cache_logos_v3";
+    const STORAGE_KEY_CACHE_DEPOIMENTOS = "seduc_catalogo_cache_depoimentos_v2";
+    const STORAGE_KEY_CACHE_FAQ = "seduc_catalogo_cache_faq_v2";
+    const STORAGE_KEY_CACHE_EXPEDIENTE = "seduc_catalogo_cache_expediente_v1";
+    const STORAGE_KEY_CACHE_PARCEIROS = "seduc_catalogo_cache_parceiros_v2";
+    const STORAGE_KEY_LAST_SYNC = "seduc_catalogo_last_sync_v2";
+    const STORAGE_KEY_TOUR_SEEN = "seduc_catalogo_tour_seen_v1";
+
+    const DEFAULT_FAQ_ITEMS = [
+      {
+        pergunta: "O que são os Componentes Curriculares Eletivos (CCEs) e os Clubes Estudantis?",
+        resposta: "São unidades curriculares da parte diversificada do Ensino Médio em Tempo Integral da SEDUC-CE, planejadas para dialogar com o Projeto de Vida dos estudantes. Enquanto os CCEs são ofertados pelos professores com foco no aprofundamento e na articulação entre áreas do conhecimento, os Clubes Estudantis são espaços de protagonismo juvenil organizados pelos próprios estudantes com apoio docente."
+      },
+      {
+        pergunta: "Qual a diferença entre CCEs e Clubes Estudantis na carga horária e na avaliação?",
+        resposta: "Ambos possuem carga horária semestral de 40 h/a, mas os Clubes Estudantis não possuem matriz rígida de competências e habilidades prévias como os CCEs, priorizando a organização autônoma dos estudantes, a mediação docente e a culminância prática ao final do semestre."
+      },
+      {
+        pergunta: "Como faço para montar e baixar meu próprio catálogo em PDF?",
+        resposta: "Marque as caixas de seleção à esquerda das ementas desejadas na tabela principal (ou clique em '+ Incluir no seu catálogo' dentro de qualquer ementa). Em seguida, clique no botão flutuante 'Gerar o seu catálogo' no canto inferior direito. Se nenhuma ementa estiver marcada, você também pode baixar o 'Gerar catálogo completo' com todas as ofertas."
+      },
+      {
+        pergunta: "Como acesso os fascículos (cadernos pedagógicos) das eletivas?",
+        resposta: "As eletivas que possuem fascículo disponível exibem o ícone verde [check] na coluna 'Fascículo' (você também pode marcar o filtro 'Apenas com fascículos'). Ao abrir a ementa, clique no botão 'Abrir fascículo da eletiva' no rodapé. No PDF gerado, cada ficha com fascículo também traz um QR Code e link direto."
+      },
+      {
+        pergunta: "Qual a diferença entre os botões 'OU' e 'E' nos filtros de Projetos e Palavras-chaves?",
+        resposta: "Na opção 'OU', o catálogo exibe ofertas vinculadas a pelo menos um dos projetos ou tags selecionados. Na opção 'E', o catálogo filtra apenas as ofertas que contemplam simultaneamente todos os critérios marcados."
+      },
+      {
+        pergunta: "Como enviar depoimentos com fotos ou sugerir uma nova ementa?",
+        resposta: "Os formulários oficiais da COETI/SEDUC-CE para envio de relatos/fotos de práticas exitosas ('Mande o seu depoimento') e submissão de novas propostas ('Envie sua ementa') serão disponibilizados em breve diretamente nos botões deste portal."
+      }
+    ];
+
+    const DEFAULT_EXPEDIENTE_ITEMS = [
+      { grupo: "Gestão Superior", nome: "Elmano de Freitas da Costa", cargo: "Governador" },
+      { grupo: "Gestão Superior", nome: "Jade Afonso Romero", cargo: "Vice-Governadora" },
+      { grupo: "Gestão Superior", nome: "Eliana Nunes Estrela", cargo: "Secretária da Educação" },
+      { grupo: "Gestão Superior", nome: "Ciza Viana Moreira", cargo: "Secretária Executiva de Gestão da Rede Escolar" },
+      { grupo: "Gestão Superior", nome: "Emanuelle Grace Kellye Santos de Oliveira", cargo: "Secretária Executiva de Cooperação com os Municípios" },
+      { grupo: "Gestão Superior", nome: "Helder Nogueira Andrade", cargo: "Secretário Executivo de Equidade, Direitos Humanos, Educação Complementar e Protagonismo Estudantil" },
+      { grupo: "Gestão Superior", nome: "José Iran da Silva", cargo: "Secretário Executivo de Planejamento e Gestão Interna" },
+      { grupo: "Gestão Superior", nome: "Maria Jucineide da Costa Fernandes", cargo: "Secretária Executiva de Ensino Médio e Profissional" },
+      { grupo: "Gestão Superior", nome: "Julianna da Silva Sampaio", cargo: "Assessora de Comunicação – ASCOM" },
+      { grupo: "Coordenadorias", nome: "Ana Paula Nogueira", cargo: "Coordenadora de Educação em Tempo Integral" },
+      { grupo: "Coordenadorias", nome: "Ideigiane Terceiro Nobre", cargo: "Coordenadora de Gestão Pedagógica do Ensino Médio" },
+      { grupo: "Coordenadorias", nome: "José Wilson Araújo Fraga", cargo: "Coordenador de Educação em Direitos Humanos, Inclusão e Acessibilidade" },
+      { grupo: "Coordenadorias", nome: "Nohemy Rezende Ibanez", cargo: "Coordenadora da Educação Escolar Indígena, Quilombola e Campo" },
+      { grupo: "Acompanhamento e Supervisão (CEDTI/COETI/SEDUC)", nome: "Ana Paula Silva Vieira", cargo: "" },
+      { grupo: "Acompanhamento e Supervisão (CEDTI/COETI/SEDUC)", nome: "Leonardo Saraiva do Nascimento", cargo: "" },
+      { grupo: "Acompanhamento e Supervisão (CEDTI/COETI/SEDUC)", nome: "Lívia Pereira Chaves", cargo: "" },
+      { grupo: "Acompanhamento e Supervisão (CEDTI/COETI/SEDUC)", nome: "Maria Nahir Batista Ferreira Torres", cargo: "" },
+      { grupo: "Acompanhamento e Supervisão (CEDTI/COETI/SEDUC)", nome: "Maria Socorro Braga Silva", cargo: "" },
+      { grupo: "Acompanhamento e Supervisão (CEDTI/COETI/SEDUC)", nome: "Paulo Eugênio Rifane de Sousa", cargo: "" },
+      { grupo: "Acompanhamento e Supervisão (CEDTI/COETI/SEDUC)", nome: "Roserlany Francelino Gomes", cargo: "" }
+    ];
+
+    /**
+     * Ordem oficial do menu de Áreas do Conhecimento / Eixos
+     */
+    const AREA_ORDER = [
+      "Linguagens e suas Tecnologias",
+      "Matemática e suas Tecnologias",
+      "Ciências da Natureza e suas Tecnologias",
+      "Ciências Humanas e Sociais Aplicadas",
+      "Formação Profissional",
+      "Clube Estudantil"
+    ];
+
+    /**
+     * Paleta oficial por Área do Conhecimento / Eixo (aplicada no site e no PDF)
+     */
+    const AREA_PALETTES = {
+      "Matemática e suas Tecnologias": {
+        hex: "#6B21A8",
+        rgb: [107, 33, 168],
+        lightRgb: [243, 232, 255],
+        headerGradient: "linear-gradient(135deg, #581C87 0%, #7E22CE 100%)",
+        badgeClass: "bg-purple-100 text-purple-900 border-purple-200",
+        accentTextClass: "text-purple-800",
+        btnClass: "bg-purple-700 hover:bg-purple-800 text-white"
+      },
+      "Linguagens e suas Tecnologias": {
+        hex: "#1D8A99",
+        rgb: [29, 138, 153],
+        lightRgb: [224, 244, 247],
+        headerGradient: "linear-gradient(135deg, #166E7A 0%, #229FB0 100%)",
+        badgeClass: "bg-cyan-100 text-cyan-950 border-cyan-300",
+        accentTextClass: "text-cyan-800",
+        btnClass: "bg-cyan-700 hover:bg-cyan-800 text-white"
+      },
+      "Ciências da Natureza e suas Tecnologias": {
+        hex: "#4D7C0F",
+        rgb: [77, 124, 15],
+        lightRgb: [236, 252, 203],
+        headerGradient: "linear-gradient(135deg, #3F6212 0%, #65A30D 100%)",
+        badgeClass: "bg-lime-100 text-lime-950 border-lime-300",
+        accentTextClass: "text-lime-800",
+        btnClass: "bg-lime-700 hover:bg-lime-800 text-white"
+      },
+      "Ciências Humanas e Sociais Aplicadas": {
+        hex: "#C2410C",
+        rgb: [194, 65, 12],
+        lightRgb: [255, 237, 213],
+        headerGradient: "linear-gradient(135deg, #9A3412 0%, #EA580C 100%)",
+        badgeClass: "bg-orange-100 text-orange-950 border-orange-200",
+        accentTextClass: "text-orange-800",
+        btnClass: "bg-orange-700 hover:bg-orange-800 text-white"
+      },
+      "Formação Profissional": {
+        hex: "#475569",
+        rgb: [71, 85, 105],
+        lightRgb: [241, 245, 249],
+        headerGradient: "linear-gradient(135deg, #334155 0%, #64748B 100%)",
+        badgeClass: "bg-slate-200 text-slate-900 border-slate-300",
+        accentTextClass: "text-slate-700",
+        btnClass: "bg-slate-700 hover:bg-slate-800 text-white"
+      },
+      "Clube Estudantil": {
+        hex: "#B45309",
+        rgb: [180, 83, 9],
+        lightRgb: [254, 243, 199],
+        headerGradient: "linear-gradient(135deg, #92400E 0%, #D97706 100%)",
+        badgeClass: "bg-amber-100 text-amber-950 border-amber-300",
+        accentTextClass: "text-amber-800",
+        btnClass: "bg-amber-600 hover:bg-amber-700 text-white"
+      }
+    };
+
+    function getAreaTheme(area) {
+      const a = String(area || "").trim();
+      if (AREA_PALETTES[a]) return AREA_PALETTES[a];
+      const norm = normalizeText(a);
+      if (norm.includes("matematica")) return AREA_PALETTES["Matemática e suas Tecnologias"];
+      if (norm.includes("linguagen")) return AREA_PALETTES["Linguagens e suas Tecnologias"];
+      if (norm.includes("natureza")) return AREA_PALETTES["Ciências da Natureza e suas Tecnologias"];
+      if (norm.includes("humana")) return AREA_PALETTES["Ciências Humanas e Sociais Aplicadas"];
+      if (norm.includes("profissional")) return AREA_PALETTES["Formação Profissional"];
+      if (norm.includes("clube")) return AREA_PALETTES["Clube Estudantil"];
+      return AREA_PALETTES["Linguagens e suas Tecnologias"];
+    }
+
+    function getAreaRank(area) {
+      const a = String(area || "").trim();
+      const idx = AREA_ORDER.findIndex(item => normalizeText(item) === normalizeText(a));
+      return idx !== -1 ? idx : 99;
+    }
+
+    /**
+     * Dicionário de Projetos SEDUC-CE + Logomarcas/Emblemas Institucionais.
+     */
+    const PROJETOS_LOGOS = {
+      "Ceará Científico": { sigla: "CC", cor: "#047857", logoUrl: "" },
+      "Festival Alunos que Inspiram": { sigla: "FAI", cor: "#7C3AED", logoUrl: "" },
+      "Olimpíadas Científicas": { sigla: "OC", cor: "#1D4ED8", logoUrl: "" },
+      "Jogos Escolares": { sigla: "JECE", cor: "#D97706", logoUrl: "" },
+      "Clube de Leitura": { sigla: "CL", cor: "#BE123C", logoUrl: "" },
+      "Ceará Sem Fome": { sigla: "CSF", cor: "#15803D", logoUrl: "" },
+      "Ceará Educa Mais": { sigla: "CEM", cor: "#0369A1", logoUrl: "" },
+      "ENEM Chego Junto, Chego Bem": { sigla: "ENEM", cor: "#B45309", logoUrl: "" },
+      "Projeto Professor Diretor de Turma (PPDT)": { sigla: "PPDT", cor: "#0F766E", logoUrl: "" },
+      "Núcleo de Trabalho, Pesquisa e Práticas Sociais (NTPPS)": { sigla: "NTPPS", cor: "#4338CA", logoUrl: "" },
+      "Projeto de Vida": { sigla: "PV", cor: "#0D9488", logoUrl: "" },
+      "Educação Ambiental": { sigla: "EA", cor: "#166534", logoUrl: "" },
+      "Educação Patrimonial": { sigla: "EP", cor: "#9A3412", logoUrl: "" },
+      "Educação para as Relações Étnico-Raciais": { sigla: "ERER", cor: "#7E22CE", logoUrl: "" },
+      "Educação em Direitos Humanos": { sigla: "EDH", cor: "#1E40AF", logoUrl: "" },
+      "Educação Financeira e Fiscal": { sigla: "EFF", cor: "#065F46", logoUrl: "" },
+      "Educação Digital": { sigla: "ED", cor: "#0284C7", logoUrl: "" },
+      "Inteligência Artificial": { sigla: "IA", cor: "#4F46E5", logoUrl: "" },
+      "Geração da Paz": { sigla: "GP", cor: "#0891B2", logoUrl: "" },
+      "Protagonismo Estudantil": { sigla: "PE", cor: "#C2410C", logoUrl: "" },
+      "Grêmio Estudantil": { sigla: "GE", cor: "#B91C1C", logoUrl: "" },
+      "Juventude em Ação": { sigla: "JA", cor: "#EA580C", logoUrl: "" },
+      "Saúde na Escola": { sigla: "PSE", cor: "#059669", logoUrl: "" },
+      "Cultura e Arte": { sigla: "CA", cor: "#A21CAF", logoUrl: "" }
+    };
+
+    // Estado global da aplicação
+    const state = {
+      items: [],
+      filtered: [],
+      depoimentos: [],
+      faqItems: [...DEFAULT_FAQ_ITEMS],
+      expedienteItems: [...DEFAULT_EXPEDIENTE_ITEMS],
+      parceiros: [],
+      selectedCodes: new Set(),
+      search: "",
+      area: "",
+      onlyFasciculo: false,
+      onlyParceiros: false,
+      selectedProjetos: new Set(),
+      projetosLogic: "OR",
+      selectedKeywords: new Set(),
+      keywordsLogic: "OR",
+      keywordTagSearch: "",
+      projetosExpanded: false,
+      keywordsExpanded: false,
+      page: 1,
+      pageSize: 25,
+      activeModalCode: null,
+      activeModalTab: "ementa",
+      lightboxPhotos: [],
+      lightboxCaption: "",
+      lightboxIndex: 0,
+      tourStep: -1,
+      isLoading: true,
+      isGeneratingPdf: false,
+      loadError: null
+    };
+
+    function syncFilterDrawersInitialState() {
+      const isDesktop = window.innerWidth >= 1024;
+      state.projetosExpanded = isDesktop;
+      state.keywordsExpanded = isDesktop;
+
+      const projBody = document.getElementById("projetos-drawer-body");
+      const projChev = document.getElementById("chevron-projetos");
+      const projBtn = document.getElementById("toggle-projetos-drawer");
+      if (projBody && projChev && projBtn) {
+        projBody.classList.toggle("hidden", !isDesktop);
+        projChev.classList.toggle("rotate-180", isDesktop);
+        projBtn.setAttribute("aria-expanded", String(isDesktop));
+      }
+
+      const kwBody = document.getElementById("keywords-drawer-body");
+      const kwChev = document.getElementById("chevron-keywords");
+      const kwBtn = document.getElementById("toggle-keywords-drawer");
+      if (kwBody && kwChev && kwBtn) {
+        kwBody.classList.toggle("hidden", !isDesktop);
+        kwChev.classList.toggle("rotate-180", isDesktop);
+        kwBtn.setAttribute("aria-expanded", String(isDesktop));
+      }
+    }
+
+    // =========================================================================
+    // UTILITÁRIOS DE TEXTO, LINKS, QR CODE E ARMAZENAMENTO LOCAL
+    // =========================================================================
+    function normalizeText(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function hasFasciculo(val) {
+      const s = String(val || "").trim();
+      return /^https?:\/\//i.test(s);
+    }
+
+    function normalizeDriveImageUrl(url) {
+      const s = String(url || "").trim();
+      if (!s) return "";
+      const matchId = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (matchId && matchId[1]) {
+        return `https://lh3.googleusercontent.com/d/${matchId[1]}=w800`;
+      }
+      return s;
+    }
+
+    function generateQrDataUrl(text, foregroundHex = "#064E3B", size = 180) {
+      try {
+        if (typeof window.QRious === "undefined" || !text) return null;
+        const qr = new window.QRious({
+          value: String(text),
+          size,
+          level: "M",
+          foreground: foregroundHex,
+          background: "#FFFFFF"
+        });
+        return qr.toDataURL("image/png");
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function splitKeywords(raw) {
+      return String(raw || "")
+        .split(/[,;|]+/)
+        .map(t => t.trim())
+        .filter(Boolean);
+    }
+
+    function splitProjects(raw) {
+      return String(raw || "")
+        .split(/[,;|]+/)
+        .map(t => t.trim())
+        .filter(Boolean);
+    }
+
+    function formatSyncDateTime(dateObj) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(dateObj.getDate())}/${pad(dateObj.getMonth() + 1)}/${dateObj.getFullYear()} às ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+    }
+
+    function updateFooterSyncDisplay(count, syncLabel) {
+      const footerEl = document.getElementById("footer-sync-info");
+      if (!footerEl) return;
+      const timeStr = syncLabel || localStorage.getItem(STORAGE_KEY_LAST_SYNC) || formatSyncDateTime(new Date());
+      footerEl.textContent = `Última sincronização: ${timeStr} (${count} registros)`;
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const toast = document.createElement("div");
+      const palette =
+        type === "success"
+          ? "bg-emerald-900 text-white border-emerald-700"
+          : type === "error"
+          ? "bg-rose-900 text-white border-rose-700"
+          : "bg-slate-900 text-white border-slate-700";
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium shadow-lg transition-all duration-300 ${palette}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(6px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function loadSelectionFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SELECTION);
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          state.selectedCodes = new Set(arr.map(String));
+        }
+      } catch (e) {
+        console.warn("Não foi possível ler seleção salva:", e);
+      }
+    }
+
+    function saveSelectionToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SELECTION, JSON.stringify([...state.selectedCodes]));
+      } catch (e) {
+        console.warn("Não foi possível salvar seleção:", e);
+      }
+    }
+
+    // =========================================================================
+    // LEITURA DA PLANILHA OFICIAL DO GOOGLE DRIVE (GVIZ JSONP + FALLBACK)
+    // =========================================================================
+    function fetchSheetTabGviz(sheetName) {
+      return new Promise((resolve, reject) => {
+        const cbName = `__gviz_cb_${sheetName.replace(/[^a-zA-Z0-9]/g, "_")}_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+        const script = document.createElement("script");
+        let settled = false;
+
+        const cleanup = () => {
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error(`Tempo esgotado ao ler a aba "${sheetName}".`));
+        }, 12000);
+
+        window[cbName] = response => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          if (!response || response.status === "error") {
+            reject(new Error(`Erro retornado pelo Google Sheets na aba "${sheetName}".`));
+            return;
+          }
+          resolve(response.table);
+        };
+
+        const encodedSheet = encodeURIComponent(sheetName);
+        const tqx = encodeURIComponent(`out:json;responseHandler:${cbName}`);
+        script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodedSheet}&tqx=${tqx}`;
+        script.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error(`Falha de rede ao carregar a aba "${sheetName}".`));
+        };
+        document.head.appendChild(script);
+      });
+    }
+
+    function gvizTableToRows(table) {
+      if (!table || !Array.isArray(table.rows)) return [];
+      const cols = Array.isArray(table.cols) ? table.cols : [];
+      const hasColLabels = cols.some(c => c && c.label && String(c.label).trim() !== "");
+      const rows = [];
+
+      if (hasColLabels) {
+        rows.push(cols.map(c => (c && c.label ? String(c.label).trim() : "")));
+      }
+
+      for (const r of table.rows) {
+        const cells = Array.isArray(r.c) ? r.c : [];
+        const line = cells.map(cell => {
+          if (!cell) return "";
+          if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== "") {
+            return String(cell.f).trim();
+          }
+          if (cell.v !== undefined && cell.v !== null) {
+            return String(cell.v).trim();
+          }
+          return "";
+        });
+        rows.push(line);
+      }
+      return rows;
+    }
+
+    function mapCatalogRowsToObjects(rows) {
+      if (!rows || rows.length < 2) return [];
+      const headers = rows[0].map(h => normalizeText(h));
+      const findCol = (keywords, fallbackIdx) => {
+        const found = headers.findIndex(h => keywords.some(k => h.includes(k)));
+        return found !== -1 ? found : fallbackIdx;
+      };
+
+      const hasModalidadeCol = headers.some(h => h.includes("modalidade"));
+      const offset = hasModalidadeCol ? 0 : -1;
+
+      const idxMod = hasModalidadeCol ? findCol(["modalidade"], 0) : -1;
+      const idxCod = findCol(["codigo"], Math.max(0, 1 + offset));
+      const idxTit = findCol(["titulo", "nome", "unidade"], Math.max(1, 2 + offset));
+      const idxArea = findCol(["area", "eixo"], Math.max(2, 3 + offset));
+      const idxCh = findCol(["carga", "horaria", "c.h"], Math.max(3, 4 + offset));
+      const idxObjGeral = findCol(["objetivo geral"], Math.max(4, 5 + offset));
+      const idxObjEsp = findCol(["objetivos especificos"], Math.max(5, 6 + offset));
+      const idxJust = findCol(["justificativa"], Math.max(6, 7 + offset));
+      const idxObjCon = findCol(["objetos do conhecimento"], Math.max(7, 8 + offset));
+      const idxComp = findCol(["competencia"], Math.max(8, 9 + offset));
+      const idxHab = findCol(["habilidade"], Math.max(9, 10 + offset));
+      const idxRec = findCol(["recurso"], Math.max(10, 11 + offset));
+      const idxAval = findCol(["avaliacao"], Math.max(11, 12 + offset));
+      const idxCulm = findCol(["culminancia", "produto final"], Math.max(12, 13 + offset));
+      const idxRef = findCol(["referencia"], Math.max(13, 14 + offset));
+      const idxFasc = findCol(["fasciculo"], Math.max(14, 15 + offset));
+      const idxObs = findCol(["observac"], Math.max(15, 16 + offset));
+      const idxProj = findCol(["projeto"], Math.max(16, 17 + offset));
+      const idxKw = findCol(["palavra", "chave", "tag"], Math.max(17, 18 + offset));
+
+      const items = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const codigo = String(r[idxCod] || "").trim();
+        const titulo = String(r[idxTit] || "").trim();
+        if (!codigo && !titulo) continue;
+        const area = String(r[idxArea] || "").trim();
+        let modalidade = idxMod >= 0 ? String(r[idxMod] || "").trim() : "";
+        if (!modalidade) {
+          modalidade =
+            normalizeText(area).includes("clube") || codigo.toUpperCase().startsWith("CLE")
+              ? "Clube Estudantil"
+              : "Componente Curricular Eletivo";
+        }
+
+        items.push({
+          modalidade,
+          codigo,
+          titulo,
+          area,
+          carga_horaria: String(r[idxCh] || "40 H/A").trim(),
+          objetivo_geral: String(r[idxObjGeral] || "").trim(),
+          objetivos_especificos: String(r[idxObjEsp] || "").trim(),
+          justificativa: String(r[idxJust] || "").trim(),
+          objetos_conhecimento: String(r[idxObjCon] || "").trim(),
+          competencia: String(r[idxComp] || "").trim(),
+          habilidades: String(r[idxHab] || "").trim(),
+          recursos: String(r[idxRec] || "").trim(),
+          avaliacao: String(r[idxAval] || "").trim(),
+          culminancia: String(r[idxCulm] || "").trim(),
+          referencias: String(r[idxRef] || "").trim(),
+          fasciculo: String(r[idxFasc] || "").trim(),
+          observacoes: String(r[idxObs] || "").trim(),
+          projetos: String(r[idxProj] || "").trim(),
+          palavras_chaves: String(r[idxKw] || "").trim()
+        });
+      }
+      return items;
+    }
+
+    function applyLogosSheetRows(rows) {
+      if (!rows || rows.length < 2) return;
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const nome = String(r[0] || "").trim();
+        const sigla = String(r[1] || "").trim();
+        const cor = String(r[2] || "").trim();
+        const logoUrl = String(r[3] || "").trim();
+        if (!nome) continue;
+        if (!PROJETOS_LOGOS[nome]) {
+          PROJETOS_LOGOS[nome] = {
+            sigla: sigla || nome.slice(0, 3).toUpperCase(),
+            cor: cor || "#065F46",
+            logoUrl: logoUrl || ""
+          };
+        } else {
+          if (sigla) PROJETOS_LOGOS[nome].sigla = sigla;
+          if (cor) PROJETOS_LOGOS[nome].cor = cor;
+          if (logoUrl) PROJETOS_LOGOS[nome].logoUrl = logoUrl;
+        }
+      }
+    }
+
+    function mapDepoimentosRows(rows) {
+      if (!rows || rows.length < 2) return [];
+      const headers = rows[0].map(h => normalizeText(h));
+      const findCol = (keywords, fallbackIdx) => {
+        const found = headers.findIndex(h => keywords.some(k => h.includes(k)));
+        return found !== -1 ? found : fallbackIdx;
+      };
+
+      const idxEletiva = findCol(["eletiva", "clube", "codigo"], 1);
+      const idxAutor = findCol(["autor", "professor", "estudante", "nome"], 2);
+      const idxPerfil = findCol(["perfil", "funcao", "cargo", "papel"], 3);
+      const idxEscola = findCol(["escola", "eemti"], 4);
+      const idxCrede = findCol(["crede", "sefor", "regional"], 5);
+      const idxTexto = findCol(["depoimento", "relato", "texto", "experiencia"], 6);
+      const idxFotos = findCol(["foto", "imagem", "registro", "link"], 7);
+      const idxStatus = findCol(["status", "moderacao", "aprov"], 8);
+
+      const list = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const eletivaRef = String(r[idxEletiva] || "").trim();
+        const texto = String(r[idxTexto] || "").trim();
+        const status = normalizeText(r[idxStatus] || "");
+        if (!eletivaRef || !texto) continue;
+        if (!status.startsWith("aprov")) continue;
+
+        const codeMatch = eletivaRef.match(/^([A-Z]{2,5}\d{2,4})\b/i);
+        const codigo = codeMatch ? codeMatch[1].toUpperCase() : "";
+        const rawPhotos = String(r[idxFotos] || "")
+          .split(/[\n,;|\s]+/)
+          .map(u => u.trim())
+          .filter(u => /^https?:\/\//i.test(u))
+          .map(normalizeDriveImageUrl);
+
+        list.push({
+          codigo,
+          eletivaRef,
+          autor: String(r[idxAutor] || "Educador(a) da Rede Estadual").trim(),
+          perfil: String(r[idxPerfil] || "").trim(),
+          escola: String(r[idxEscola] || "").trim(),
+          crede: String(r[idxCrede] || "").trim(),
+          texto,
+          fotos: rawPhotos
+        });
+      }
+      return list;
+    }
+
+    function mapFaqRows(rows) {
+      if (!rows || rows.length < 2) return [];
+      const headers = rows[0].map(h => normalizeText(h));
+      const findCol = (keywords, fallbackIdx) => {
+        const found = headers.findIndex(h => keywords.some(k => h.includes(k)));
+        return found !== -1 ? found : fallbackIdx;
+      };
+      const idxPerg = findCol(["pergunta", "duvida", "questao"], 0);
+      const idxResp = findCol(["resposta", "explicacao"], 1);
+      const idxStatus = findCol(["status", "ativo"], 2);
+
+      const out = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const pergunta = String(r[idxPerg] || "").trim();
+        const resposta = String(r[idxResp] || "").trim();
+        const status = normalizeText(r[idxStatus] || "ativo");
+        if (!pergunta || !resposta) continue;
+        if (status && status !== "ativo" && status !== "sim" && status !== "publicado") continue;
+        out.push({ pergunta, resposta });
+      }
+      return out;
+    }
+
+    function mapExpedienteRows(rows) {
+      if (!rows || rows.length < 2) return [];
+      const headers = rows[0].map(h => normalizeText(h));
+      const findCol = (keywords, fallbackIdx) => {
+        const found = headers.findIndex(h => keywords.some(k => h.includes(k)));
+        return found !== -1 ? found : fallbackIdx;
+      };
+      const idxGrupo = findCol(["grupo", "secao", "bloco"], 0);
+      const idxNome = findCol(["nome", "servidor", "gestor"], 1);
+      const idxCargo = findCol(["cargo", "funcao"], 2);
+
+      const out = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const grupo = String(r[idxGrupo] || "Gestão Superior").trim();
+        const nome = String(r[idxNome] || "").trim();
+        const cargo = String(r[idxCargo] || "").trim();
+        if (!nome) continue;
+        out.push({ grupo, nome, cargo });
+      }
+      return out;
+    }
+
+    function mapParceirosRows(rows) {
+      if (!rows || rows.length < 2) return [];
+      const headers = rows[0].map(h => normalizeText(h));
+      const findCol = (keywords, fallbackIdx) => {
+        const found = headers.findIndex(h => keywords.some(k => h.includes(k)));
+        return found !== -1 ? found : fallbackIdx;
+      };
+      const idxEletiva = findCol(["eletiva", "titulo", "codigo", "oferta"], 0);
+      const idxParceiro = findCol(["parceiro", "instituicao", "orgao"], 1);
+      const idxLogo = findCol(["logo", "imagem"], 2);
+      const idxSite = findCol(["site", "portal", "url"], 3);
+      const idxInsc = findCol(["inscricao", "adesao", "formulario"], 4);
+      const idxStatus = findCol(["status", "situacao"], 5);
+      const idxSobre = findCol(["sobre", "descricao", "apresentacao", "texto"], 6);
+
+      const out = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const eletiva = String(r[idxEletiva] || "").trim();
+        const parceiro = String(r[idxParceiro] || "").trim();
+        const inscricaoUrl = String(r[idxInsc] || "").trim();
+        const statusInscricao = String(r[idxStatus] || "").trim();
+        const sobreParceiro = String(r[idxSobre] || "").trim();
+
+        // Permite registro mesmo sem parceiro quando houver link/status de adesão específico
+        if (!eletiva || (!parceiro && !inscricaoUrl && !statusInscricao)) continue;
+        const codeMatch = eletiva.match(/^([A-Z]{2,5}\d{2,4})\b/i);
+        out.push({
+          codigo: codeMatch ? codeMatch[1].toUpperCase() : "",
+          eletiva,
+          parceiro,
+          logoUrl: String(r[idxLogo] || "").trim(),
+          siteUrl: String(r[idxSite] || "").trim(),
+          inscricaoUrl,
+          statusInscricao: statusInscricao || "Em breve",
+          sobreParceiro
+        });
+      }
+      return out;
+    }
+
+    function getParceiroForItem(item) {
+      if (!item || !Array.isArray(state.parceiros) || state.parceiros.length === 0) return null;
+      const code = String(item.codigo || "").toUpperCase();
+      const normTitle = normalizeText(item.titulo);
+      return (
+        state.parceiros.find(p => {
+          if (p.codigo && code && p.codigo === code) return true;
+          const normRef = normalizeText(p.eletiva);
+          return normTitle && normRef && (normRef === normTitle || normTitle.includes(normRef) || normRef.includes(normTitle));
+        }) || null
+      );
+    }
+
+    function isContinuationStatus(status, title = "") {
+      const s = normalizeText(status);
+      if (s.startsWith("continuac") || s.includes("nao se aplica") || s.includes("sem inscricao")) {
+        return true;
+      }
+      const normTitle = normalizeText(title);
+      if (
+        (normTitle.includes("memoria, verdade e justica") || normTitle.includes("jovem empreendedor")) &&
+        /\bii\b$/.test(normTitle)
+      ) {
+        return true;
+      }
+      return false;
+    }
+
+    function getInitials(name) {
+      return String(name || "")
+        .split(/[\s\-–\/]+/)
+        .filter(w => w.length > 1 && !["de", "da", "do", "dos", "das", "e", "em"].includes(w.toLowerCase()))
+        .slice(0, 3)
+        .map(w => w[0].toUpperCase())
+        .join("") || "PRC";
+    }
+
+    async function fetchOfficialSheetData(forceRefresh = false) {
+      const footerEl = document.getElementById("footer-sync-info");
+      state.isLoading = true;
+      state.loadError = null;
+      if (footerEl) footerEl.textContent = "Sincronizando com a planilha oficial...";
+
+      if (!forceRefresh) {
+        try {
+          const cachedItems = JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE_ITEMS) || "null");
+          const cachedLogos = JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE_LOGOS) || "null");
+          const cachedDeps = JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE_DEPOIMENTOS) || "null");
+          const cachedFaq = JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE_FAQ) || "null");
+          const cachedExp = JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE_EXPEDIENTE) || "null");
+          const cachedParc = JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE_PARCEIROS) || "null");
+          if (Array.isArray(cachedItems) && cachedItems.length > 0) {
+            state.items = cachedItems;
+            if (Array.isArray(cachedLogos)) applyLogosSheetRows(cachedLogos);
+            if (Array.isArray(cachedDeps)) state.depoimentos = cachedDeps;
+            if (Array.isArray(cachedFaq) && cachedFaq.length > 0) state.faqItems = cachedFaq;
+            if (Array.isArray(cachedExp) && cachedExp.length > 0) state.expedienteItems = cachedExp;
+            if (Array.isArray(cachedParc)) state.parceiros = cachedParc;
+            state.isLoading = false;
+            updateFooterSyncDisplay(state.items.length);
+            return;
+          }
+        } catch (e) {
+          console.warn("Cache local indisponível:", e);
+        }
+      }
+
+      try {
+        const [catalogTable, logosTable, depTable, faqTable, expTable, parcTable] = await Promise.all([
+          fetchSheetTabGviz("Catálogo_Eletivas"),
+          fetchSheetTabGviz("Projetos_Logos").catch(() => null),
+          fetchSheetTabGviz("Depoimentos").catch(() => null),
+          fetchSheetTabGviz("FAQ").catch(() => null),
+          fetchSheetTabGviz("Expediente").catch(() => null),
+          fetchSheetTabGviz("Parceiros").catch(() => null)
+        ]);
+
+        const catalogRows = gvizTableToRows(catalogTable);
+        const mappedItems = mapCatalogRowsToObjects(catalogRows);
+
+        if (mappedItems.length === 0) {
+          throw new Error("A aba Catálogo_Eletivas retornou 0 registros.");
+        }
+
+        state.items = mappedItems;
+
+        if (logosTable) {
+          const logoRows = gvizTableToRows(logosTable);
+          applyLogosSheetRows(logoRows);
+          try {
+            localStorage.setItem(STORAGE_KEY_CACHE_LOGOS, JSON.stringify(logoRows));
+          } catch (_) {}
+        }
+
+        if (depTable) {
+          const depRows = gvizTableToRows(depTable);
+          state.depoimentos = mapDepoimentosRows(depRows);
+          try {
+            localStorage.setItem(STORAGE_KEY_CACHE_DEPOIMENTOS, JSON.stringify(state.depoimentos));
+          } catch (_) {}
+        }
+
+        if (faqTable) {
+          const faqRows = gvizTableToRows(faqTable);
+          const mappedFaq = mapFaqRows(faqRows);
+          if (mappedFaq.length > 0) {
+            state.faqItems = mappedFaq;
+            try {
+              localStorage.setItem(STORAGE_KEY_CACHE_FAQ, JSON.stringify(state.faqItems));
+            } catch (_) {}
+          }
+        }
+
+        if (expTable) {
+          const expRows = gvizTableToRows(expTable);
+          const mappedExp = mapExpedienteRows(expRows);
+          if (mappedExp.length > 0) {
+            state.expedienteItems = mappedExp;
+            try {
+              localStorage.setItem(STORAGE_KEY_CACHE_EXPEDIENTE, JSON.stringify(state.expedienteItems));
+            } catch (_) {}
+          }
+        }
+
+        if (parcTable) {
+          const parcRows = gvizTableToRows(parcTable);
+          state.parceiros = mapParceirosRows(parcRows);
+          try {
+            localStorage.setItem(STORAGE_KEY_CACHE_PARCEIROS, JSON.stringify(state.parceiros));
+          } catch (_) {}
+        }
+
+        const nowLabel = formatSyncDateTime(new Date());
+        try {
+          localStorage.setItem(STORAGE_KEY_CACHE_ITEMS, JSON.stringify(state.items));
+          localStorage.setItem(STORAGE_KEY_LAST_SYNC, nowLabel);
+        } catch (_) {}
+
+        state.isLoading = false;
+        updateFooterSyncDisplay(state.items.length, nowLabel);
+        if (forceRefresh) {
+          showToast(`Planilha sincronizada (${state.items.length} registros).`, "success");
+        }
+      } catch (err) {
+        console.error(err);
+        state.isLoading = false;
+        state.loadError = err.message || "Não foi possível conectar à planilha do Google Drive.";
+        if (footerEl) footerEl.textContent = "Falha na sincronização • Clique para tentar novamente";
+        showToast("Erro ao ler a planilha oficial. Verifique o compartilhamento.", "error");
+      }
+    }
+
+    function getDepoimentosForItem(item) {
+      if (!item || !Array.isArray(state.depoimentos)) return [];
+      const code = String(item.codigo || "").toUpperCase();
+      const normTitle = normalizeText(item.titulo);
+      return state.depoimentos.filter(d => {
+        if (d.codigo && code && d.codigo === code) return true;
+        const normRef = normalizeText(d.eletivaRef);
+        return normTitle && normRef.includes(normTitle);
+      });
+    }
+
+    // =========================================================================
+    // CONTROLES DE FILTRO E RENDERIZAÇÃO DA TABELA
+    // =========================================================================
+    function populateFilterControls() {
+      const areaSelect = document.getElementById("filter-area");
+      if (areaSelect) {
+        const distinctAreas = new Set(state.items.map(i => i.area).filter(Boolean));
+        const orderedAreas = [
+          ...AREA_ORDER.filter(a => distinctAreas.has(a)),
+          ...[...distinctAreas].filter(a => !AREA_ORDER.includes(a)).sort((a, b) => a.localeCompare(b, "pt-BR"))
+        ];
+
+        areaSelect.innerHTML =
+          `<option value="">Todas as áreas / eixos</option>` +
+          orderedAreas
+            .map(a => {
+              const isClube = normalizeText(a).includes("clube");
+              const label = isClube ? `★ ${a}` : a;
+              const styleAttr = isClube ? ` style="background-color:#FEF3C7;color:#92400E;font-weight:700;"` : "";
+              return `<option value="${escapeHtml(a)}"${styleAttr}>${escapeHtml(label)}</option>`;
+            })
+            .join("");
+        areaSelect.value = state.area;
+      }
+
+      const projContainer = document.getElementById("projetos-checkboxes");
+      if (projContainer) {
+        const projectCounts = new Map();
+        state.items.forEach(item => {
+          splitProjects(item.projetos).forEach(p => {
+            projectCounts.set(p, (projectCounts.get(p) || 0) + 1);
+          });
+        });
+
+        const sortedProjects = [...projectCounts.keys()].sort((a, b) => a.localeCompare(b, "pt-BR"));
+        if (sortedProjects.length === 0) {
+          projContainer.innerHTML = `<p class="text-xs text-slate-400 col-span-2 py-1">Nenhum projeto vinculado encontrado.</p>`;
+        } else {
+          projContainer.innerHTML = sortedProjects
+            .map(proj => {
+              const checked = state.selectedProjetos.has(proj) ? "checked" : "";
+              const count = projectCounts.get(proj);
+              return `
+                <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50/70 border border-slate-200/80 text-xs text-slate-700 cursor-pointer transition select-none">
+                  <input type="checkbox" data-projeto-cb="${escapeHtml(proj)}" ${checked} class="w-3.5 h-3.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600 cursor-pointer shrink-0" />
+                  <span class="truncate flex-1" title="${escapeHtml(proj)}">${escapeHtml(proj)}</span>
+                  <span class="text-[10px] font-semibold text-slate-400 shrink-0">${count}</span>
+                </label>`;
+            })
+            .join("");
+        }
+      }
+
+      renderKeywordTags();
+    }
+
+    function renderKeywordTags() {
+      const container = document.getElementById("keywords-tags");
+      if (!container) return;
+
+      const kwCounts = new Map();
+      state.items.forEach(item => {
+        splitKeywords(item.palavras_chaves).forEach(kw => {
+          kwCounts.set(kw, (kwCounts.get(kw) || 0) + 1);
+        });
+      });
+
+      const query = normalizeText(state.keywordTagSearch);
+      const sortedTags = [...kwCounts.keys()]
+        .filter(tag => !query || normalizeText(tag).includes(query))
+        .sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+      if (sortedTags.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-400 py-1">Nenhuma palavra-chave encontrada.</span>`;
+        return;
+      }
+
+      container.innerHTML = sortedTags
+        .map(tag => {
+          const active = state.selectedKeywords.has(tag);
+          const count = kwCounts.get(tag);
+          const cls = active
+            ? "bg-teal-700 text-white border-teal-700 shadow-2xs"
+            : "bg-white hover:bg-teal-50 text-slate-700 border-slate-200";
+          return `
+            <button type="button" data-keyword-tag="${escapeHtml(tag)}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer ${cls}">
+              <span>${escapeHtml(tag)}</span>
+              <span class="text-[10px] opacity-75">(${count})</span>
+            </button>`;
+        })
+        .join("");
+    }
+
+    function applyFilters() {
+      const q = normalizeText(state.search);
+
+      state.filtered = state.items.filter(item => {
+        if (state.area && item.area !== state.area) return false;
+        if (state.onlyFasciculo && !hasFasciculo(item.fasciculo)) return false;
+        if (state.onlyParceiros) {
+          const pInfo = getParceiroForItem(item);
+          if (!pInfo || !pInfo.parceiro) return false;
+        }
+
+        if (state.selectedProjetos.size > 0) {
+          const itemProjs = new Set(splitProjects(item.projetos));
+          const selectedProjArr = [...state.selectedProjetos];
+          const matchProj =
+            state.projetosLogic === "AND"
+              ? selectedProjArr.every(p => itemProjs.has(p))
+              : selectedProjArr.some(p => itemProjs.has(p));
+          if (!matchProj) return false;
+        }
+
+        if (state.selectedKeywords.size > 0) {
+          const itemKws = new Set(splitKeywords(item.palavras_chaves));
+          const selectedArr = [...state.selectedKeywords];
+          const matchKw =
+            state.keywordsLogic === "AND"
+              ? selectedArr.every(k => itemKws.has(k))
+              : selectedArr.some(k => itemKws.has(k));
+          if (!matchKw) return false;
+        }
+
+        if (q) {
+          const haystack = normalizeText(
+            [
+              item.codigo,
+              item.titulo,
+              item.area,
+              item.objetivo_geral,
+              item.objetivos_especificos,
+              item.justificativa,
+              item.objetos_conhecimento,
+              item.competencia,
+              item.habilidades,
+              item.referencias,
+              item.projetos,
+              item.palavras_chaves
+            ].join(" ")
+          );
+          if (!haystack.includes(q)) return false;
+        }
+
+        return true;
+      });
+
+      state.page = 1;
+      updateFilterBadgesAndChips();
+      renderTable();
+      updateSelectionUI();
+    }
+
+    function updateFilterBadgesAndChips() {
+      const badgeProj = document.getElementById("badge-projetos-count");
+      if (badgeProj) {
+        badgeProj.textContent = String(state.selectedProjetos.size);
+        badgeProj.classList.toggle("hidden", state.selectedProjetos.size === 0);
+      }
+
+      const badgeKw = document.getElementById("badge-keywords-count");
+      if (badgeKw) {
+        badgeKw.textContent = String(state.selectedKeywords.size);
+        badgeKw.classList.toggle("hidden", state.selectedKeywords.size === 0);
+      }
+
+      const chipsBar = document.getElementById("active-filters-bar");
+      const chipsContainer = document.getElementById("active-filters-chips");
+      if (!chipsBar || !chipsContainer) return;
+
+      const chips = [];
+      if (state.search.trim()) {
+        chips.push({ label: `Busca: "${state.search.trim()}"`, type: "search" });
+      }
+      if (state.area) {
+        chips.push({ label: `Área: ${state.area}`, type: "area" });
+      }
+      if (state.onlyFasciculo) {
+        chips.push({ label: "Apenas com fascículos", type: "fasciculo" });
+      }
+      if (state.onlyParceiros) {
+        chips.push({ label: "Apenas de parceiros", type: "parceiros" });
+      }
+      state.selectedProjetos.forEach(p => {
+        chips.push({ label: `Projeto: ${p}`, type: "projeto", value: p });
+      });
+      state.selectedKeywords.forEach(k => {
+        chips.push({ label: `Tag: ${k}`, type: "keyword", value: k });
+      });
+
+      if (chips.length === 0) {
+        chipsBar.classList.add("hidden");
+        chipsBar.classList.remove("flex");
+        chipsContainer.innerHTML = "";
+        return;
+      }
+
+      chipsBar.classList.remove("hidden");
+      chipsBar.classList.add("flex");
+      chipsContainer.innerHTML = chips
+        .map(
+          c => `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-900 border border-emerald-200">
+            <span>${escapeHtml(c.label)}</span>
+            <button type="button" data-remove-chip-type="${escapeHtml(c.type)}" data-remove-chip-val="${escapeHtml(c.value || "")}" class="hover:text-rose-700 font-bold cursor-pointer">×</button>
+          </span>`
+        )
+        .join("");
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("catalog-tbody");
+      const countBanner = document.getElementById("filtered-count-banner");
+      const paginationInfo = document.getElementById("pagination-info");
+      const paginationControls = document.getElementById("pagination-controls");
+      const pageAllCb = document.getElementById("checkbox-page-all");
+      if (!tbody) return;
+
+      const total = state.filtered.length;
+      const totalCatalog = state.items.length;
+
+      if (countBanner) {
+        if (state.isLoading) {
+          countBanner.textContent = "Carregando ofertas...";
+        } else if (total === totalCatalog) {
+          countBanner.textContent = `Exibindo todas as ${totalCatalog} ofertas do catálogo`;
+        } else {
+          countBanner.textContent = `Exibindo ${total} de ${totalCatalog} ofertas filtradas`;
+        }
+      }
+
+      if (state.loadError) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-12 px-4 text-center space-y-2">
+              <p class="font-bold text-rose-700">Não foi possível ler a planilha do Google Drive</p>
+              <p class="text-xs text-slate-600 max-w-lg mx-auto">${escapeHtml(state.loadError)}</p>
+              <p class="text-xs text-slate-500">Verifique se a planilha está compartilhada como "Qualquer pessoa com o link (Leitor)" e clique em Sincronizar no rodapé.</p>
+            </td>
+          </tr>`;
+        if (paginationInfo) paginationInfo.textContent = "Exibindo 0–0 de 0";
+        if (paginationControls) paginationControls.innerHTML = "";
+        return;
+      }
+
+      if (total === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-12 px-4 text-center space-y-1.5">
+              <p class="font-semibold text-slate-700">Nenhuma oferta encontrada com os filtros atuais.</p>
+              <p class="text-xs text-slate-500">Tente remover alguns filtros ou buscar por outros termos.</p>
+            </td>
+          </tr>`;
+        if (paginationInfo) paginationInfo.textContent = "Exibindo 0–0 de 0";
+        if (paginationControls) paginationControls.innerHTML = "";
+        if (pageAllCb) {
+          pageAllCb.checked = false;
+          pageAllCb.indeterminate = false;
+        }
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+
+      const startIdx = (state.page - 1) * state.pageSize;
+      const endIdx = Math.min(total, startIdx + state.pageSize);
+      const pageItems = state.filtered.slice(startIdx, endIdx);
+
+      tbody.innerHTML = pageItems
+        .map(item => {
+          const isSelected = state.selectedCodes.has(item.codigo);
+          const fascOk = hasFasciculo(item.fasciculo);
+          const areaTheme = getAreaTheme(item.area);
+          const depCount = getDepoimentosForItem(item).length;
+          const parceiroInfo = getParceiroForItem(item);
+          const isContItem = parceiroInfo ? isContinuationStatus(parceiroInfo.statusInscricao, item.titulo) : false;
+          const itemProjects = splitProjects(item.projetos);
+
+          const fascBadge = fascOk
+            ? `<span title="Fascículo disponível" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-xs">✓</span>`
+            : `<span title="Fascículo indisponível" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-400 border border-slate-200 font-bold text-xs">✕</span>`;
+
+          const parceiroBadge =
+            parceiroInfo && parceiroInfo.parceiro
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">🤝 Parceria: ${escapeHtml(parceiroInfo.parceiro)}</span>`
+              : "";
+
+          const adesaoBadge =
+            parceiroInfo && !isContItem
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-800 border border-sky-200">📋 Oferta com adesão</span>`
+              : "";
+
+          const parceiroTag = `${parceiroBadge}${adesaoBadge}`;
+
+          const depTag =
+            depCount > 0
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">💬 ${depCount} ${depCount === 1 ? "depoimento" : "depoimentos"}</span>`
+              : "";
+
+          const projectsCellHtml =
+            itemProjects.length > 0
+              ? `<div class="flex flex-wrap gap-1" title="${escapeHtml(itemProjects.join(" • "))}">
+                  ${itemProjects
+                    .slice(0, 2)
+                    .map(
+                      p => `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200 max-w-[14rem] truncate">${escapeHtml(p)}</span>`
+                    )
+                    .join("")}
+                  ${
+                    itemProjects.length > 2
+                      ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">+${itemProjects.length - 2}</span>`
+                      : ""
+                  }
+                </div>`
+              : `<span class="text-xs text-slate-400">—</span>`;
+
+          return `
+            <tr data-code="${escapeHtml(item.codigo)}" class="catalog-row transition cursor-pointer ${isSelected ? "bg-emerald-50/70 hover:bg-emerald-100/60" : "hover:bg-slate-50"}">
+              <td class="select-col-cell py-3 pl-4 pr-2 text-center" onclick="event.stopPropagation()">
+                <input type="checkbox" data-select-code="${escapeHtml(item.codigo)}" ${isSelected ? "checked" : ""} class="row-select-cb w-4 h-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600 cursor-pointer" />
+              </td>
+              <td class="py-3 px-3 font-mono text-xs font-bold text-slate-700 whitespace-nowrap">${escapeHtml(item.codigo)}</td>
+              <td class="py-3 px-3">
+                <div class="font-semibold text-slate-900 leading-snug">${escapeHtml(item.titulo)}</div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span class="md:hidden inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${areaTheme.badgeClass}">${escapeHtml(item.area)}</span>
+                  ${parceiroTag}
+                  ${depTag}
+                </div>
+              </td>
+              <td class="py-3 px-3 hidden md:table-cell">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border ${areaTheme.badgeClass}">
+                  ${escapeHtml(item.area)}
+                </span>
+              </td>
+              <td class="py-3 px-3 hidden lg:table-cell">${projectsCellHtml}</td>
+              <td class="py-3 pl-3 pr-4 text-center whitespace-nowrap">${fascBadge}</td>
+            </tr>`;
+        })
+        .join("");
+
+      if (pageAllCb) {
+        const selectedOnPage = pageItems.filter(it => state.selectedCodes.has(it.codigo)).length;
+        pageAllCb.checked = pageItems.length > 0 && selectedOnPage === pageItems.length;
+        pageAllCb.indeterminate = selectedOnPage > 0 && selectedOnPage < pageItems.length;
+      }
+
+      if (paginationInfo) {
+        paginationInfo.textContent = `Exibindo ${startIdx + 1}–${endIdx} de ${total}`;
+      }
+
+      if (paginationControls) {
+        const btns = [];
+        btns.push(
+          `<button type="button" data-page="${state.page - 1}" ${state.page === 1 ? "disabled" : ""} class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer">Anterior</button>`
+        );
+
+        const maxVisible = 5;
+        let pStart = Math.max(1, state.page - 2);
+        let pEnd = Math.min(totalPages, pStart + maxVisible - 1);
+        if (pEnd - pStart < maxVisible - 1) {
+          pStart = Math.max(1, pEnd - maxVisible + 1);
+        }
+
+        for (let p = pStart; p <= pEnd; p++) {
+          const active = p === state.page;
+          btns.push(
+            `<button type="button" data-page="${p}" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+              active ? "bg-emerald-700 text-white border-emerald-700" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100"
+            }">${p}</button>`
+          );
+        }
+
+        btns.push(
+          `<button type="button" data-page="${state.page + 1}" ${state.page === totalPages ? "disabled" : ""} class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer">Próxima</button>`
+        );
+
+        paginationControls.innerHTML = btns.join("");
+      }
+    }
+
+    function updateSelectionUI() {
+      const count = state.selectedCodes.size;
+      const totalCatalog = state.items.length;
+      const pdfBtn = document.getElementById("btn-generate-pdf");
+      const pdfLabel = document.getElementById("btn-generate-pdf-label");
+      const clearBtn = document.getElementById("btn-clear-selection");
+
+      if (pdfBtn && pdfLabel && !state.isGeneratingPdf) {
+        pdfBtn.disabled = false;
+        if (count > 0) {
+          pdfLabel.textContent = `Gerar o seu catálogo (${count} ${count === 1 ? "item" : "itens"})`;
+          pdfBtn.classList.remove("bg-teal-800", "hover:bg-teal-900");
+          pdfBtn.classList.add("bg-emerald-700", "hover:bg-emerald-800");
+        } else {
+          pdfLabel.textContent = `Gerar catálogo completo (${totalCatalog} ${totalCatalog === 1 ? "item" : "itens"})`;
+          pdfBtn.classList.remove("bg-emerald-700", "hover:bg-emerald-800");
+          pdfBtn.classList.add("bg-teal-800", "hover:bg-teal-900");
+        }
+      }
+
+      if (clearBtn) {
+        if (count > 0) {
+          clearBtn.classList.remove("hidden");
+          clearBtn.classList.add("inline-flex");
+        } else {
+          clearBtn.classList.add("hidden");
+          clearBtn.classList.remove("inline-flex");
+        }
+      }
+
+      if (state.activeModalCode) {
+        updateModalSelectButton();
+      }
+    }
+
+    function toggleItemSelection(code) {
+      if (!code) return;
+      if (state.selectedCodes.has(code)) {
+        state.selectedCodes.delete(code);
+      } else {
+        state.selectedCodes.add(code);
+      }
+      saveSelectionToStorage();
+      renderTable();
+      updateSelectionUI();
+    }
+
+    // =========================================================================
+    // MODAL DE EMENTA + DEPOIMENTOS + LIGHTBOX + FAQ
+    // =========================================================================
+    function formatMultilineField(text) {
+      const raw = String(text || "").trim();
+      if (!raw) return `<span class="text-slate-400 italic">Não informado.</span>`;
+      const lines = raw
+        .split(/\r?\n|;\s*(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ•\-])/)
+        .map(l => l.trim())
+        .filter(Boolean);
+      if (lines.length > 1) {
+        return `<ul class="list-disc pl-5 space-y-1.5 text-slate-700">${lines
+          .map(l => `<li>${escapeHtml(l.replace(/^[•\-*]\s*/, ""))}</li>`)
+          .join("")}</ul>`;
+      }
+      return `<p class="text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(raw)}</p>`;
+    }
+
+    function openDetailModal(code, initialTab = "ementa") {
+      const item = state.items.find(i => i.codigo === code);
+      if (!item) return;
+
+      state.activeModalCode = code;
+      const areaTheme = getAreaTheme(item.area);
+      const parceiroInfo = getParceiroForItem(item);
+
+      const banner = document.getElementById("modal-header-banner");
+      if (banner) banner.style.background = areaTheme.headerGradient;
+
+      document.getElementById("modal-code").textContent = item.codigo;
+      document.getElementById("modal-modalidade").textContent = item.modalidade;
+      document.getElementById("modal-ch").textContent = item.carga_horaria || "40 H/A";
+      document.getElementById("modal-title").textContent = item.titulo;
+      document.getElementById("modal-area").textContent = item.area;
+
+      const parceiroBadgeEl = document.getElementById("modal-parceiro-badge");
+      if (parceiroBadgeEl) {
+        if (parceiroInfo && parceiroInfo.parceiro) {
+          const initials = getInitials(parceiroInfo.parceiro);
+          const visual = parceiroInfo.logoUrl
+            ? `<img src="${escapeHtml(normalizeDriveImageUrl(parceiroInfo.logoUrl))}" alt="${escapeHtml(parceiroInfo.parceiro)}" class="h-8 w-auto max-w-[96px] object-contain" onerror="this.style.display='none'" />`
+            : `<span class="w-8 h-8 rounded-lg bg-indigo-700 text-white font-extrabold text-xs inline-flex items-center justify-center shrink-0">${escapeHtml(initials)}</span>`;
+          const innerContent = `
+            <div class="flex items-center gap-2.5 bg-white/95 text-slate-800 px-3 py-1.5 rounded-2xl shadow-xs border border-white/50">
+              ${visual}
+              <div class="text-left leading-tight">
+                <div class="text-[9px] font-bold uppercase tracking-wider text-indigo-700">Em parceria com</div>
+                <div class="text-xs font-extrabold text-slate-900">${escapeHtml(parceiroInfo.parceiro)}</div>
+              </div>
+            </div>`;
+          parceiroBadgeEl.classList.remove("hidden");
+          parceiroBadgeEl.innerHTML = parceiroInfo.siteUrl
+            ? `<a href="${escapeHtml(parceiroInfo.siteUrl)}" target="_blank" rel="noopener noreferrer" title="Visitar site institucional de ${escapeHtml(parceiroInfo.parceiro)}">${innerContent}</a>`
+            : innerContent;
+        } else {
+          parceiroBadgeEl.classList.add("hidden");
+          parceiroBadgeEl.innerHTML = "";
+        }
+      }
+
+      const isContinuation = parceiroInfo ? isContinuationStatus(parceiroInfo.statusInscricao, item.titulo) : false;
+      let partnerBannerHtml = "";
+      if (parceiroInfo) {
+        if (parceiroInfo.parceiro) {
+          const extraNote = isContinuation
+            ? " Componente de continuidade (Módulo II): destinado às turmas/estudantes que concluíram o Módulo I, sem necessidade de nova inscrição."
+            : " Esta eletiva possui cronograma próprio de adesão e acompanhamento pedagógico junto à instituição parceira.";
+          partnerBannerHtml = `<div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div class="text-xs text-indigo-950">
+                <strong>Oferta em Parceria (${escapeHtml(parceiroInfo.parceiro)}):</strong>${extraNote}
+              </div>
+              <button type="button" id="btn-inline-open-parceiro" class="shrink-0 text-xs font-bold text-indigo-700 hover:text-indigo-900 underline underline-offset-2 cursor-pointer">Sobre o parceiro →</button>
+            </div>`;
+        } else {
+          const adesaoNote = isContinuation
+            ? "Componente de continuidade (Módulo II): destinado às turmas que concluíram o Módulo I, sem necessidade de nova adesão."
+            : "Esta unidade curricular possui formulário/cronograma próprio de adesão escolar divulgado pela SEDUC-CE.";
+          partnerBannerHtml = `<div class="bg-sky-50/90 border border-sky-200 rounded-2xl p-3.5 text-xs text-sky-950">
+              <strong>Oferta com Adesão Específica:</strong> ${adesaoNote}
+            </div>`;
+        }
+      }
+
+      const projectList = splitProjects(item.projetos);
+      const projectsHtml =
+        projectList.length > 0
+          ? `<div class="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 space-y-2.5">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider ${areaTheme.accentTextClass}">Projetos Relacionados (SEDUC-CE)</h4>
+              <div class="flex flex-wrap gap-2">
+                ${projectList
+                  .map(proj => {
+                    const meta = PROJETOS_LOGOS[proj] || {
+                      sigla: proj.slice(0, 3).toUpperCase(),
+                      cor: "#065F46",
+                      logoUrl: ""
+                    };
+                    const fallbackSpan = `<span class="w-6 h-6 rounded-md text-white text-[10px] font-extrabold inline-flex items-center justify-center shrink-0" style="background:${escapeHtml(meta.cor)}">${escapeHtml(meta.sigla)}</span>`;
+                    const logoBadge = meta.logoUrl
+                      ? `<img src="${escapeHtml(normalizeDriveImageUrl(meta.logoUrl))}" alt="${escapeHtml(proj)}" class="w-7 h-7 rounded-md object-contain bg-white p-0.5 border border-slate-200 shrink-0" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" /><span class="w-6 h-6 rounded-md text-white text-[10px] font-extrabold hidden items-center justify-center shrink-0" style="background:${escapeHtml(meta.cor)}">${escapeHtml(meta.sigla)}</span>`
+                      : fallbackSpan;
+                    return `
+                      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 shadow-2xs">
+                        ${logoBadge}
+                        <span>${escapeHtml(proj)}</span>
+                      </div>`;
+                  })
+                  .join("")}
+              </div>
+            </div>`
+          : "";
+
+      const pairedFields = [
+        [
+          { label: "Objetivo Geral", value: item.objetivo_geral },
+          { label: "Justificativa", value: item.justificativa }
+        ],
+        [
+          { label: "Objetivos Específicos", value: item.objetivos_especificos },
+          { label: "Objetos do Conhecimento", value: item.objetos_conhecimento }
+        ],
+        [
+          { label: "Competência", value: item.competencia },
+          { label: "Habilidades", value: item.habilidades }
+        ],
+        [
+          { label: "Recursos Didáticos", value: item.recursos },
+          { label: "Avaliação", value: item.avaliacao }
+        ],
+        [
+          { label: "Sugestão Produto Final / Culminância", value: item.culminancia },
+          { label: "Observações", value: item.observacoes }
+        ]
+      ];
+
+      const twoColHtml = pairedFields
+        .map(([left, right]) => {
+          const hasL = Boolean(String(left.value || "").trim());
+          const hasR = Boolean(String(right.value || "").trim());
+          if (!hasL && !hasR) return "";
+
+          const renderCard = field => `
+            <div class="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-2 shadow-2xs">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider ${areaTheme.accentTextClass}">${escapeHtml(field.label)}</h4>
+              <div class="text-xs sm:text-sm">${formatMultilineField(field.value)}</div>
+            </div>`;
+
+          if (hasL && hasR) {
+            return `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${renderCard(left)}${renderCard(right)}</div>`;
+          }
+          return renderCard(hasL ? left : right);
+        })
+        .join("");
+
+      const kwList = splitKeywords(item.palavras_chaves);
+      const kwHtml =
+        kwList.length > 0
+          ? `<div class="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 space-y-2">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider ${areaTheme.accentTextClass}">Palavras-chaves</h4>
+              <div class="flex flex-wrap gap-1.5">
+                ${kwList
+                  .map(
+                    kw => `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-700">${escapeHtml(kw)}</span>`
+                  )
+                  .join("")}
+              </div>
+            </div>`
+          : "";
+
+      const refHtml =
+        item.referencias && item.referencias.trim()
+          ? `<div class="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-2 shadow-2xs">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider ${areaTheme.accentTextClass}">Referências</h4>
+              <div class="text-xs sm:text-sm">${formatMultilineField(item.referencias)}</div>
+            </div>`
+          : "";
+
+      document.getElementById("modal-body-ementa").innerHTML = partnerBannerHtml + twoColHtml + projectsHtml + kwHtml + refHtml;
+      document.getElementById("btn-inline-open-parceiro")?.addEventListener("click", () => switchModalTab("parceiro"));
+
+      const tabParceiroBtn = document.getElementById("tab-btn-parceiro");
+      if (tabParceiroBtn) {
+        if (parceiroInfo && parceiroInfo.parceiro) {
+          tabParceiroBtn.classList.remove("hidden");
+          tabParceiroBtn.classList.add("inline-flex");
+          renderParceiroTab(item, parceiroInfo, isContinuation);
+        } else {
+          tabParceiroBtn.classList.add("hidden");
+          tabParceiroBtn.classList.remove("inline-flex");
+        }
+      }
+
+      const deps = getDepoimentosForItem(item);
+      document.getElementById("tab-depoimentos-count").textContent = String(deps.length);
+      renderDepoimentosTab(item, deps, areaTheme);
+
+      const fascSlot = document.getElementById("modal-fasciculo-slot");
+      if (fascSlot) {
+        const fascHtml = hasFasciculo(item.fasciculo)
+          ? `<a
+              id="btn-modal-fasciculo"
+              href="${escapeHtml(item.fasciculo)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="justify-center inline-flex items-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-2xs transition ${areaTheme.btnClass}"
+            >
+              <span class="sm:hidden">Fascículo ↗</span>
+              <span class="hidden sm:inline">Abrir fascículo da eletiva ↗</span>
+            </a>`
+          : `<span
+              id="btn-modal-fasciculo"
+              class="justify-center inline-flex items-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-400 border border-slate-200 cursor-default"
+            >
+              Sem fascículo
+            </span>`;
+
+        let inscHtml = "";
+        if (parceiroInfo && !isContinuation) {
+          const st = normalizeText(parceiroInfo.statusInscricao);
+          const isOpen = (st.startsWith("abert") || st === "ativo" || st === "sim") && /^https?:\/\//i.test(parceiroInfo.inscricaoUrl);
+          if (isOpen) {
+            inscHtml = `
+              <a
+                href="${escapeHtml(parceiroInfo.inscricaoUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="justify-center inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-700 hover:bg-indigo-800 text-white shadow-2xs transition"
+              >
+                <span>Inscrever escola nesta eletiva ↗</span>
+              </a>`;
+          } else {
+            const statusLabel = st.startsWith("encerrad") ? "Adesão encerrada" : "Em breve!";
+            inscHtml = `
+              <button
+                type="button"
+                disabled
+                title="As inscrições para esta eletiva serão abertas no período oficial de adesão"
+                class="justify-center inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-900/75 border border-indigo-200 cursor-not-allowed"
+              >
+                <span>Inscrever escola</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-100 text-amber-900 border border-amber-300">${escapeHtml(statusLabel)}</span>
+              </button>`;
+          }
+        }
+
+        fascSlot.innerHTML = fascHtml + inscHtml;
+      }
+
+      updateModalSelectButton();
+      switchModalTab(initialTab);
+
+      const modal = document.getElementById("detail-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function renderParceiroTab(item, parceiroInfo, isContinuation) {
+      const container = document.getElementById("modal-body-parceiro");
+      if (!container || !parceiroInfo) return;
+
+      const initials = getInitials(parceiroInfo.parceiro);
+      const logoBlock = parceiroInfo.logoUrl
+        ? `<img src="${escapeHtml(normalizeDriveImageUrl(parceiroInfo.logoUrl))}" alt="${escapeHtml(parceiroInfo.parceiro)}" class="h-14 w-auto max-w-[160px] object-contain" onerror="this.style.display='none'" />`
+        : `<div class="w-14 h-14 rounded-2xl bg-indigo-700 text-white font-extrabold text-base flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>`;
+
+      const aboutText =
+        parceiroInfo.sobreParceiro && parceiroInfo.sobreParceiro.trim()
+          ? parceiroInfo.sobreParceiro.trim()
+          : `A unidade curricular "${item.titulo}" é ofertada em regime de cooperação técnica e pedagógica entre a Secretaria da Educação do Estado do Ceará (SEDUC-CE) e ${parceiroInfo.parceiro}, promovendo vivências alinhadas aos Projetos de Vida dos estudantes.`;
+
+      const adesaoBox = isContinuation
+        ? `<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-950">
+            <strong>Continuidade (Módulo II):</strong> Esta oferta dá sequência ao Módulo I e não exige nova inscrição da escola.
+          </div>`
+        : `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-700">
+            <strong>Adesão Escolar:</strong> A participação nesta eletiva segue o calendário oficial de inscrição divulgado pela COETI/SEDUC-CE em conjunto com <strong>${escapeHtml(parceiroInfo.parceiro)}</strong>.
+          </div>`;
+
+      container.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-2xs">
+          <div class="flex items-center gap-4">
+            ${logoBlock}
+            <div class="space-y-1">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Instituição Parceira</span>
+              <h4 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(parceiroInfo.parceiro)}</h4>
+              <p class="text-xs text-slate-500">Eletiva vinculada: <strong>${escapeHtml(item.codigo)} — ${escapeHtml(item.titulo)}</strong></p>
+            </div>
+          </div>
+          ${
+            parceiroInfo.siteUrl && /^https?:\/\//i.test(parceiroInfo.siteUrl)
+              ? `<a href="${escapeHtml(parceiroInfo.siteUrl)}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-700 hover:bg-indigo-800 text-white transition">Visitar site oficial ↗</a>`
+              : ""
+          }
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-2 shadow-2xs">
+          <h5 class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">Apresentação do Parceiro e da Cooperação Pedagógica</h5>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(aboutText)}</p>
+        </div>
+        ${adesaoBox}`;
+    }
+
+    function switchModalTab(tabName) {
+      state.activeModalTab = tabName;
+      const btnEmenta = document.getElementById("tab-btn-ementa");
+      const btnDep = document.getElementById("tab-btn-depoimentos");
+      const btnParc = document.getElementById("tab-btn-parceiro");
+      const bodyEmenta = document.getElementById("modal-body-ementa");
+      const bodyDep = document.getElementById("modal-body-depoimentos");
+      const bodyParc = document.getElementById("modal-body-parceiro");
+      if (!btnEmenta || !btnDep || !bodyEmenta || !bodyDep) return;
+
+      const activeCls =
+        "px-4 py-2.5 text-xs sm:text-sm font-bold rounded-t-xl border-t border-x border-slate-200 bg-white text-slate-900 -mb-px inline-flex items-center gap-2 transition cursor-pointer shrink-0";
+      const inactiveCls =
+        "px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 hover:text-slate-900 inline-flex items-center gap-2 transition cursor-pointer shrink-0";
+
+      btnEmenta.className = tabName === "ementa" ? activeCls : inactiveCls;
+      btnDep.className = tabName === "depoimentos" ? activeCls : inactiveCls;
+      if (btnParc && !btnParc.classList.contains("hidden")) {
+        btnParc.className = tabName === "parceiro" ? activeCls : inactiveCls;
+      }
+
+      bodyEmenta.classList.toggle("hidden", tabName !== "ementa");
+      bodyDep.classList.toggle("hidden", tabName !== "depoimentos");
+      if (bodyParc) bodyParc.classList.toggle("hidden", tabName !== "parceiro");
+    }
+
+    function renderDepoimentosTab(item, deps, areaTheme) {
+      const container = document.getElementById("modal-body-depoimentos");
+      if (!container) return;
+
+      const submitBanner = `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="space-y-0.5">
+            <h4 class="text-xs sm:text-sm font-bold text-slate-800">Já vivenciou esta eletiva ou clube na sua escola?</h4>
+            <p class="text-xs text-slate-600">Compartilhe relatos e fotos da culminância com toda a rede estadual.</p>
+          </div>
+          <button
+            id="btn-send-depoimento"
+            type="button"
+            disabled
+            title="O formulário oficial de envio de depoimentos será ativado em breve"
+            class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-200 text-slate-600 text-xs sm:text-sm font-semibold border border-slate-300 cursor-not-allowed"
+          >
+            <span>Mande o seu depoimento</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-100 text-amber-900 border border-amber-300">Em breve!</span>
+          </button>
+        </div>`;
+
+      if (deps.length === 0) {
+        container.innerHTML =
+          submitBanner +
+          `
+          <div class="py-12 px-4 text-center bg-slate-50/60 border border-dashed border-slate-200 rounded-2xl space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 mx-auto flex items-center justify-center text-xl">💬</div>
+            <h4 class="text-sm sm:text-base font-bold text-slate-800">Ainda não há depoimentos publicados para esta oferta</h4>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+              Assim que professores e estudantes compartilharem suas experiências com <strong>${escapeHtml(item.titulo)}</strong>, os relatos e registros fotográficos aparecerão aqui!
+            </p>
+          </div>`;
+        return;
+      }
+
+      const cardsHtml = deps
+        .map((dep, depIdx) => {
+          const metaParts = [dep.perfil, dep.escola, dep.crede].filter(Boolean);
+          const photosHtml =
+            dep.fotos.length > 0
+              ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+                  ${dep.fotos
+                    .map(
+                      (photoUrl, photoIdx) => `
+                      <button
+                        type="button"
+                        data-open-lightbox-dep="${depIdx}"
+                        data-open-lightbox-photo="${photoIdx}"
+                        class="group relative aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer"
+                      >
+                        <img src="${escapeHtml(photoUrl)}" alt="Foto ${photoIdx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" loading="lazy" />
+                        <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-medium">Ampliar</span>
+                      </button>`
+                    )
+                    .join("")}
+                </div>`
+              : "";
+
+          return `
+            <article class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">${escapeHtml(dep.autor)}</div>
+                  ${metaParts.length > 0 ? `<div class="text-xs text-slate-500">${escapeHtml(metaParts.join(" • "))}</div>` : ""}
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${areaTheme.badgeClass}">Prática Compartilhada</span>
+              </div>
+              <blockquote class="pl-3.5 border-l-4 border-emerald-600/60 text-xs sm:text-sm text-slate-700 italic leading-relaxed whitespace-pre-line">
+                “${escapeHtml(dep.texto)}”
+              </blockquote>
+              ${photosHtml}
+            </article>`;
+        })
+        .join("");
+
+      container.innerHTML = submitBanner + `<div class="space-y-4">${cardsHtml}</div>`;
+
+      container.querySelectorAll("[data-open-lightbox-dep]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const dIdx = Number(btn.getAttribute("data-open-lightbox-dep"));
+          const pIdx = Number(btn.getAttribute("data-open-lightbox-photo"));
+          const targetDep = deps[dIdx];
+          if (targetDep && targetDep.fotos.length > 0) {
+            const caption = [targetDep.autor, targetDep.escola, targetDep.crede].filter(Boolean).join(" • ");
+            openLightbox(targetDep.fotos, pIdx, caption);
+          }
+        });
+      });
+    }
+
+    function updateModalSelectButton() {
+      const btn = document.getElementById("btn-modal-toggle-select");
+      if (!btn || !state.activeModalCode) return;
+      const item = state.items.find(i => i.codigo === state.activeModalCode);
+      const areaTheme = getAreaTheme(item ? item.area : "");
+      const isSelected = state.selectedCodes.has(state.activeModalCode);
+
+      if (isSelected) {
+        btn.className =
+          "w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer text-center";
+        btn.innerHTML = `<span class="sm:hidden">✕ Remover</span><span class="hidden sm:inline">✕ Remover do seu catálogo</span>`;
+      } else {
+        btn.className = `w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-2xs transition cursor-pointer text-center ${areaTheme.btnClass}`;
+        btn.innerHTML = `<span class="sm:hidden">+ Incluir</span><span class="hidden sm:inline">+ Incluir no seu catálogo</span>`;
+      }
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById("detail-modal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      state.activeModalCode = null;
+      document.body.style.overflow = "";
+    }
+
+    function openFaqModal() {
+      const modal = document.getElementById("faq-modal");
+      const body = document.getElementById("faq-modal-body");
+      if (!modal || !body) return;
+
+      const list = Array.isArray(state.faqItems) && state.faqItems.length > 0 ? state.faqItems : DEFAULT_FAQ_ITEMS;
+      body.innerHTML = list
+        .map(
+          (item, idx) => `
+          <details ${idx === 0 ? "open" : ""} class="group bg-slate-50/80 border border-slate-200 rounded-2xl overflow-hidden">
+            <summary class="px-4 py-3.5 font-bold text-slate-900 text-xs sm:text-sm flex items-center justify-between gap-3 cursor-pointer list-none hover:bg-emerald-50/50 transition">
+              <span>${idx + 1}. ${escapeHtml(item.pergunta)}</span>
+              <svg class="w-4 h-4 text-emerald-700 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-200/60">
+              ${escapeHtml(item.resposta)}
+            </div>
+          </details>`
+        )
+        .join("");
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeFaqModal() {
+      const modal = document.getElementById("faq-modal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    // =========================================================================
+    // LIGHTBOX DE FOTOS
+    // =========================================================================
+    function openLightbox(photos, index = 0, caption = "") {
+      state.lightboxPhotos = photos;
+      state.lightboxIndex = index;
+      state.lightboxCaption = caption;
+      renderLightbox();
+      const lb = document.getElementById("photo-lightbox");
+      lb.classList.remove("hidden");
+      lb.classList.add("flex");
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById("photo-lightbox");
+      lb.classList.add("hidden");
+      lb.classList.remove("flex");
+    }
+
+    function renderLightbox() {
+      const total = state.lightboxPhotos.length;
+      if (total === 0) return;
+      if (state.lightboxIndex < 0) state.lightboxIndex = total - 1;
+      if (state.lightboxIndex >= total) state.lightboxIndex = 0;
+
+      document.getElementById("lightbox-img").src = state.lightboxPhotos[state.lightboxIndex];
+      document.getElementById("lightbox-caption").textContent = state.lightboxCaption;
+      document.getElementById("lightbox-counter").textContent = `Foto ${state.lightboxIndex + 1} de ${total}`;
+    }
+
+    // =========================================================================
+    // TUTORIAL INTERATIVO (12 PASSOS COM ANEL FLUTUANTE)
+    // =========================================================================
+    const TOUR_STEPS = [
+      {
+        title: "1. Busca Rápida por Palavras ou Código",
+        desc: "Digite o código (ex.: MAT005), título, objetivos, objetos do conhecimento ou referências — a busca ignora acentos e filtra na hora.",
+        target: () => document.getElementById("search-input"),
+        before: () => closeDetailModal()
+      },
+      {
+        title: "2. Filtro por Área, Projetos e Tags",
+        desc: "Filtre por Área do Conhecimento ou Clube Estudantil, marque apenas ofertas com fascículo e combine Projetos ou Palavras-chaves usando OU / E.",
+        target: () => document.getElementById("filters-panel"),
+        before: () => closeDetailModal()
+      },
+      {
+        title: "3. Ementa Curricular Completa",
+        desc: "Ao clicar em qualquer linha da lista, você visualiza os objetivos, objetos do conhecimento, habilidades, avaliação, projetos e referências em duas colunas.",
+        target: () => document.getElementById("modal-body-ementa"),
+        popoverPlacement: "top-right",
+        before: () => {
+          const sample = state.filtered[0] || state.items[0];
+          if (sample) openDetailModal(sample.codigo, "ementa");
+        }
+      },
+      {
+        title: "4. Link Direto para o Fascículo",
+        desc: "Quando a eletiva possui caderno pedagógico disponível, este botão abre o fascículo em PDF diretamente em uma nova aba.",
+        target: () => document.getElementById("btn-modal-fasciculo"),
+        before: () => {
+          const sampleWithFasc =
+            state.filtered.find(i => hasFasciculo(i.fasciculo)) ||
+            state.items.find(i => hasFasciculo(i.fasciculo)) ||
+            state.filtered[0] ||
+            state.items[0];
+          if (sampleWithFasc) openDetailModal(sampleWithFasc.codigo, "ementa");
+        }
+      },
+      {
+        title: "5. Aba de Depoimentos e Fotos",
+        desc: "Alterne para esta aba para conhecer relatos reais e registros fotográficos de professores e estudantes que já vivenciaram a eletiva ou o clube.",
+        target: () => document.getElementById("tab-btn-depoimentos"),
+        before: () => {
+          if (!state.activeModalCode) {
+            const sample = state.filtered[0] || state.items[0];
+            if (sample) openDetailModal(sample.codigo, "depoimentos");
+          } else {
+            switchModalTab("depoimentos");
+          }
+        }
+      },
+      {
+        title: "6. Envio de Depoimentos (Em breve)",
+        desc: "Futuramente, professores e estudantes poderão enviar relatos e fotos da culminância diretamente por este botão para publicação no catálogo.",
+        target: () => document.getElementById("btn-send-depoimento"),
+        before: () => {
+          if (!state.activeModalCode) {
+            const sample = state.filtered[0] || state.items[0];
+            if (sample) openDetailModal(sample.codigo, "depoimentos");
+          } else {
+            switchModalTab("depoimentos");
+          }
+        }
+      },
+      {
+        title: "7. Incluir no seu Catálogo",
+        desc: "Gostou desta ementa? Clique aqui para incluí-la (ou removê-la) da seleção do seu catálogo personalizado em PDF.",
+        target: () => document.getElementById("btn-modal-toggle-select"),
+        before: () => {
+          if (!state.activeModalCode) {
+            const sample = state.filtered[0] || state.items[0];
+            if (sample) openDetailModal(sample.codigo, "ementa");
+          } else {
+            switchModalTab("ementa");
+          }
+        }
+      },
+      {
+        title: "8. Seletores na Lista Principal",
+        desc: "Na tabela, marque individualmente as eletivas e clubes desejados ou use a caixa no topo desta coluna para selecionar todos os itens da página.",
+        target: () => {
+          const cells = document.querySelectorAll("#catalog-table-section .select-col-cell");
+          const th = document.getElementById("th-select-col");
+          if (!th) return null;
+          const thRect = th.getBoundingClientRect();
+          const lastCell = cells[Math.min(cells.length - 1, 5)];
+          const bottom = lastCell ? lastCell.getBoundingClientRect().bottom : thRect.bottom + 240;
+          return {
+            getBoundingClientRect: () => ({
+              top: thRect.top,
+              left: thRect.left,
+              right: thRect.right,
+              bottom,
+              width: thRect.width,
+              height: Math.max(44, bottom - thRect.top)
+            })
+          };
+        },
+        popoverPlacement: "right",
+        before: () => {
+          closeDetailModal();
+          const tbl = document.getElementById("catalog-table-section");
+          if (tbl) tbl.scrollIntoView({ behavior: "instant", block: "center" });
+        }
+      },
+      {
+        title: "9. Gerar Catálogo em PDF",
+        desc: "Com itens selecionados, baixe seu catálogo personalizado com capa institucional, índices por área e projetos, QR Codes dos fascículos e FAQ. Sem itens marcados, você pode gerar o catálogo completo!",
+        target: () => document.getElementById("btn-generate-pdf"),
+        before: () => closeDetailModal()
+      },
+      {
+        title: "10. Perguntas Frequentes (FAQ)",
+        desc: "Tem alguma dúvida sobre eletivas, clubes, fascículos ou filtros? Clique aqui a qualquer momento para abrir as perguntas frequentes.",
+        target: () => document.getElementById("btn-open-faq"),
+        before: () => closeDetailModal()
+      },
+      {
+        title: "11. Envie sua Ementa (Em breve)",
+        desc: "Futuramente, educadores da rede poderão submeter sugestões de novas eletivas e clubes por este botão.",
+        target: () => document.getElementById("btn-submit-ementa-header"),
+        before: () => closeDetailModal()
+      },
+      {
+        title: "12. Rever este Tutorial",
+        desc: "Sempre que quiser rever estas dicas de navegação, basta clicar no botão Tutorial no cabeçalho.",
+        target: () => document.getElementById("btn-open-tutorial"),
+        before: () => closeDetailModal()
+      }
+    ];
+
+    function startTour(stepIndex = 0) {
+      localStorage.setItem(STORAGE_KEY_TOUR_SEEN, "1");
+      state.tourStep = stepIndex;
+      renderTourStep();
+    }
+
+    function endTour() {
+      state.tourStep = -1;
+      document.getElementById("tour-backdrop").classList.add("hidden");
+      document.getElementById("tour-spotlight-ring").classList.add("hidden");
+      document.getElementById("tour-popover").classList.add("hidden");
+    }
+
+    function renderTourStep() {
+      if (state.tourStep < 0 || state.tourStep >= TOUR_STEPS.length) {
+        endTour();
+        return;
+      }
+
+      const step = TOUR_STEPS[state.tourStep];
+      if (typeof step.before === "function") step.before();
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          const targetObj = typeof step.target === "function" ? step.target() : null;
+          const backdrop = document.getElementById("tour-backdrop");
+          const ring = document.getElementById("tour-spotlight-ring");
+          const popover = document.getElementById("tour-popover");
+
+          backdrop.classList.remove("hidden");
+          popover.classList.remove("hidden");
+
+          document.getElementById("tour-step-badge").textContent = `PASSO ${state.tourStep + 1} DE ${TOUR_STEPS.length}`;
+          document.getElementById("tour-step-title").textContent = step.title;
+          document.getElementById("tour-step-desc").textContent = step.desc;
+
+          const prevBtn = document.getElementById("btn-tour-prev");
+          const nextBtn = document.getElementById("btn-tour-next");
+          prevBtn.disabled = state.tourStep === 0;
+          nextBtn.textContent = state.tourStep === TOUR_STEPS.length - 1 ? "Concluir ✓" : "Próximo →";
+
+          if (!targetObj) {
+            ring.classList.add("hidden");
+            popover.style.top = "50%";
+            popover.style.left = "50%";
+            popover.style.transform = "translate(-50%, -50%)";
+            return;
+          }
+
+          if (targetObj instanceof Element && step.popoverPlacement !== "right") {
+            targetObj.scrollIntoView({ behavior: "instant", block: "nearest" });
+          }
+
+          const rect = targetObj.getBoundingClientRect();
+          const pad = 6;
+          ring.classList.remove("hidden");
+          ring.style.top = `${Math.max(4, rect.top - pad)}px`;
+          ring.style.left = `${Math.max(4, rect.left - pad)}px`;
+          ring.style.width = `${Math.min(window.innerWidth - 8, rect.width + pad * 2)}px`;
+          ring.style.height = `${Math.min(window.innerHeight - 8, rect.height + pad * 2)}px`;
+
+          popover.style.transform = "none";
+          const popRect = popover.getBoundingClientRect();
+          const popW = popRect.width || 340;
+          const popH = popRect.height || 180;
+
+          let top;
+          let left;
+
+          if (step.popoverPlacement === "top-right") {
+            top = Math.max(16, rect.top + 12);
+            left = Math.min(window.innerWidth - popW - 16, Math.max(16, rect.right - popW - 12));
+          } else if (step.popoverPlacement === "right" && window.innerWidth >= 640) {
+            top = Math.min(window.innerHeight - popH - 16, Math.max(16, rect.top + 16));
+            left = Math.min(window.innerWidth - popW - 16, rect.right + 16);
+          } else {
+            const spaceBelow = window.innerHeight - rect.bottom;
+            if (spaceBelow >= popH + 20) {
+              top = rect.bottom + 14;
+            } else {
+              top = Math.max(16, rect.top - popH - 14);
+            }
+            left = Math.min(window.innerWidth - popW - 16, Math.max(16, rect.left));
+          }
+
+          popover.style.top = `${top}px`;
+          popover.style.left = `${left}px`;
+        }, 60);
+      });
+    }
+
+    // =========================================================================
+    // GERAÇÃO DE PDF INSTITUCIONAL COMPLETO (CAPA + APRESENTAÇÃO + ÍNDICES + 2 COLUNAS + QR CODES + FAQ)
+    // =========================================================================
+    async function generateSelectedPDF() {
+      if (state.isGeneratingPdf) return;
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("Biblioteca de PDF ainda carregando. Tente novamente em instantes.", "error");
+        return;
+      }
+
+      const isFullCatalog = state.selectedCodes.size === 0;
+      const rawSelected = isFullCatalog
+        ? [...state.items]
+        : state.items.filter(i => state.selectedCodes.has(i.codigo));
+
+      if (rawSelected.length === 0) {
+        showToast("Nenhuma oferta disponível para gerar o PDF.", "error");
+        return;
+      }
+
+      const pdfBtn = document.getElementById("btn-generate-pdf");
+      const pdfLabel = document.getElementById("btn-generate-pdf-label");
+      state.isGeneratingPdf = true;
+      if (pdfBtn) pdfBtn.disabled = true;
+      if (pdfLabel) pdfLabel.textContent = "Gerando catálogo... aguarde.";
+
+      await new Promise(resolve => setTimeout(resolve, 60));
+
+      try {
+        // Carrega os logotipos externos configurados em BRAND_LOGOS (se preenchidos)
+        const [crestColorPng, seducWhitePng, juventudePng] = await Promise.all([
+          fetchImageAsDataUrl(BRAND_LOGOS.brasaoColoridoUrl),
+          fetchImageAsDataUrl(BRAND_LOGOS.seducBrancoUrl),
+          fetchImageAsDataUrl(BRAND_LOGOS.juventudeUrl)
+        ]);
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const margin = 14;
+        const usableW = pageW - margin * 2;
+
+        // Ordena ementas pela ordem oficial de Áreas e depois por Código
+        const sortedItems = [...rawSelected].sort((a, b) => {
+          const rA = getAreaRank(a.area);
+          const rB = getAreaRank(b.area);
+          if (rA !== rB) return rA - rB;
+          return String(a.codigo || "").localeCompare(String(b.codigo || ""), "pt-BR");
+        });
+
+        const sanitizePdfText = str =>
+          String(str || "")
+            .replace(/[✓✔]/g, "[check]")
+            .replace(/[✕✖]/g, "[x]")
+            .replace(/↗/g, "");
+
+        // =====================================================================
+        // PÁGINA 1: CAPA INSTITUCIONAL
+        // =====================================================================
+        doc.setFillColor(6, 78, 59);
+        doc.rect(0, 0, pageW, pageH, "F");
+
+        doc.setFillColor(13, 148, 136);
+        doc.rect(0, 0, 10, pageH, "F");
+        doc.setFillColor(245, 158, 11);
+        doc.rect(10, 0, 2.5, pageH, "F");
+
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(22, 20, pageW - 34, pageH - 40, 6, 6, "F");
+
+        const coverCenterX = 22 + (pageW - 34) / 2;
+        let cy = 36;
+
+        if (crestColorPng) {
+          doc.addImage(crestColorPng, "PNG", coverCenterX - 13, cy, 26, 26);
+          cy += 33;
+        } else {
+          cy += 6;
+        }
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.setTextColor(6, 78, 59);
+        doc.text("GOVERNO DO ESTADO DO CEARÁ", coverCenterX, cy, { align: "center" });
+        cy += 5.5;
+        doc.setFontSize(9.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text("SECRETARIA DA EDUCAÇÃO (SEDUC-CE)", coverCenterX, cy, { align: "center" });
+        cy += 4.5;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.5);
+        doc.text("Coordenadoria de Educação em Tempo Integral – COETI", coverCenterX, cy, { align: "center" });
+
+        cy += 10;
+        doc.setDrawColor(203, 213, 225);
+        doc.setLineWidth(0.4);
+        doc.line(42, cy, pageW - 30, cy);
+        cy += 14;
+
+        if (juventudePng) {
+          doc.addImage(juventudePng, "PNG", coverCenterX - 36, cy, 72, 28);
+          cy += 36;
+        }
+
+        doc.setFillColor(236, 253, 245);
+        doc.roundedRect(coverCenterX - 46, cy, 92, 8, 4, 4, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.setTextColor(6, 95, 70);
+        doc.text("ENSINO MÉDIO EM TEMPO INTEGRAL • 2026", coverCenterX, cy + 5.3, { align: "center" });
+        cy += 18;
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(18);
+        doc.setTextColor(15, 23, 42);
+        const coverTitleLines = doc.splitTextToSize(
+          isFullCatalog
+            ? "Catálogo Oficial de Componentes Curriculares Eletivos e Clubes Estudantis"
+            : "Catálogo Personalizado de Componentes Curriculares Eletivos e Clubes Estudantis",
+          pageW - 56
+        );
+        for (const ctl of coverTitleLines) {
+          doc.text(ctl, coverCenterX, cy, { align: "center" });
+          cy += 8;
+        }
+
+        cy += 4;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text(
+          isFullCatalog
+            ? `Edição Integral • ${sortedItems.length} ofertas curriculares`
+            : `Caderno Selecionado • ${sortedItems.length} ${sortedItems.length === 1 ? "oferta curricular" : "ofertas curriculares"}`,
+          coverCenterX,
+          cy,
+          { align: "center" }
+        );
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text(`Fortaleza – CE • Gerado em ${formatSyncDateTime(new Date())}`, coverCenterX, pageH - 28, { align: "center" });
+
+        // =====================================================================
+        // PÁGINA 2: EXPEDIENTE INSTITUCIONAL
+        // =====================================================================
+        doc.addPage();
+        const expCenterX = pageW / 2;
+
+        doc.setFillColor(6, 78, 59);
+        doc.rect(0, 0, pageW * 0.65, 24, "F");
+        doc.setFillColor(194, 65, 12);
+        doc.rect(pageW * 0.65, 0, pageW * 0.35, 24, "F");
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(14);
+        doc.setTextColor(255, 255, 255);
+        doc.text("Expediente", margin + 4, 15);
+
+        if (seducWhitePng) {
+          doc.addImage(seducWhitePng, "PNG", pageW - margin - 44, 4, 44, 15.5);
+        }
+
+        const expList = Array.isArray(state.expedienteItems) && state.expedienteItems.length > 0 ? state.expedienteItems : DEFAULT_EXPEDIENTE_ITEMS;
+        const expGroups = new Map();
+        expList.forEach(entry => {
+          const g = entry.grupo || "Equipe";
+          if (!expGroups.has(g)) expGroups.set(g, []);
+          expGroups.get(g).push(entry);
+        });
+
+        let ey = 34;
+        let groupIdx = 0;
+        expGroups.forEach((members, groupName) => {
+          if (groupIdx > 0) {
+            doc.setDrawColor(203, 213, 225);
+            doc.setLineWidth(0.3);
+            doc.line(pageW / 2 - 32, ey - 1, pageW / 2 + 32, ey - 1);
+            ey += 4.5;
+          }
+
+          if (normalizeText(groupName).includes("acompanhamento") || normalizeText(groupName).includes("supervis")) {
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(8.8);
+            doc.setTextColor(15, 23, 42);
+            doc.text(sanitizePdfText(groupName), expCenterX, ey, { align: "center" });
+            ey += 4.5;
+          }
+
+          members.forEach(m => {
+            if (ey > pageH - 22) return;
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(8.5);
+            doc.setTextColor(15, 23, 42);
+            doc.text(sanitizePdfText(m.nome), expCenterX, ey, { align: "center" });
+            ey += 3.6;
+
+            if (m.cargo && m.cargo.trim()) {
+              doc.setFont("helvetica", "normal");
+              doc.setFontSize(7.8);
+              doc.setTextColor(71, 85, 105);
+              const cargoLines = doc.splitTextToSize(sanitizePdfText(m.cargo), pageW - 44);
+              for (const cl of cargoLines) {
+                doc.text(cl, expCenterX, ey, { align: "center" });
+                ey += 3.4;
+              }
+            }
+            ey += 1.2;
+          });
+
+          groupIdx += 1;
+        });
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(71, 85, 105);
+        doc.text("Fortaleza – 2026", expCenterX, pageH - 15, { align: "center" });
+
+        // =====================================================================
+        // PÁGINA 3: APRESENTAÇÃO + SEÇÕES (CATÁLOGO COMPLETO) + QR CODE DO PORTAL
+        // =====================================================================
+        doc.addPage();
+        const presFirstPage = doc.getNumberOfPages();
+
+        doc.setFillColor(6, 78, 59);
+        doc.rect(0, 0, pageW, 24, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(13);
+        doc.setTextColor(255, 255, 255);
+        doc.text("APRESENTAÇÃO", margin, 15);
+        if (seducWhitePng) {
+          doc.addImage(seducWhitePng, "PNG", pageW - margin - 42, 4.5, 42, 14.5);
+        }
+
+        let py = 34;
+        const presBottomLimit = pageH - 16;
+
+        const introParagraphs = [
+          "Os Componentes Curriculares Eletivos (CCEs) e os Clubes Estudantis reunidos no Catálogo 2026 da Rede Estadual do Ceará têm como finalidade ampliar e aprofundar as aprendizagens da Formação Geral Básica, promovendo o desenvolvimento integral dos jovens e fortalecendo a construção de seus Projetos de Vida.",
+          "Ofertados semestralmente (40 h/a) a partir da escuta e da escolha dos estudantes, esses componentes integram os Itinerários Formativos em diálogo com as quatro áreas do conhecimento da BNCC (Linguagens, Matemática, Ciências da Natureza e Ciências Humanas e Sociais Aplicadas), com a Formação Profissional — voltada à preparação básica para o mundo do trabalho — e com os Clubes Estudantis, que estimulam a autogestão e o protagonismo juvenil.",
+          isFullCatalog
+            ? `Elaboradas por educadores da rede estadual, as ${sortedItems.length} ementas desta edição completa articulam teoria, prática e contextualização local para inspirar o planejamento pedagógico das escolas cearenses.`
+            : `Este caderno personalizado reúne ${sortedItems.length} ${sortedItems.length === 1 ? "ementa selecionada" : "ementas selecionadas"} no Catálogo Interativo da COETI/SEDUC-CE, organizadas por Área do Conhecimento e Eixo para apoiar o trabalho docente e a escolha estudantil.`
+        ];
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        doc.setTextColor(51, 65, 85);
+
+        for (const p of introParagraphs) {
+          const lines = doc.splitTextToSize(p, usableW);
+          for (const l of lines) {
+            if (py + 5 > presBottomLimit) {
+              doc.addPage();
+              py = 18;
+            }
+            doc.text(l, margin, py);
+            py += 4.8;
+          }
+          py += 2.8;
+        }
+
+        // No catálogo completo, apresenta o resumo das 6 seções curriculares
+        if (isFullCatalog) {
+          const sectionDescriptions = [
+            {
+              num: "1. LINGUAGENS E SUAS TECNOLOGIAS (LGG)",
+              area: "Linguagens e suas Tecnologias",
+              desc: "Ofertas voltadas à ampliação da expressão, leitura crítica, autoria e fruição estética em múltiplas linguagens — verbal, corporal, artística, audiovisual e digital — fortalecendo a comunicação e a participação cultural dos estudantes."
+            },
+            {
+              num: "2. MATEMÁTICA E SUAS TECNOLOGIAS (MAT)",
+              area: "Matemática e suas Tecnologias",
+              desc: "Ementas dedicadas ao raciocínio lógico, resolução de problemas, modelagem, educação financeira e pensamento computacional, conectando conceitos matemáticos a desafios cotidianos e científicos."
+            },
+            {
+              num: "3. CIÊNCIAS DA NATUREZA E SUAS TECNOLOGIAS (CNT)",
+              area: "Ciências da Natureza e suas Tecnologias",
+              desc: "Componentes que estimulam a investigação científica, a experimentação e a análise socioambiental, capacitando os jovens a compreender fenômenos naturais e propor soluções sustentáveis para suas comunidades."
+            },
+            {
+              num: "4. CIÊNCIAS HUMANAS E SOCIAIS APLICADAS (CHS)",
+              area: "Ciências Humanas e Sociais Aplicadas",
+              desc: "Eletivas focadas na compreensão histórica, geográfica, filosófica e sociológica da sociedade, promovendo o pensamento crítico, a cidadania, os direitos humanos e o diálogo intercultural."
+            },
+            {
+              num: "5. FORMAÇÃO PROFISSIONAL (FPR)",
+              area: "Formação Profissional",
+              desc: "Unidades curriculares orientadas à preparação básica para o mundo do trabalho, desenvolvendo competências técnicas, empreendedoras, digitais e socioemocionais alinhadas às demandas contemporâneas."
+            },
+            {
+              num: "6. CLUBE ESTUDANTIL (CLE)",
+              area: "Clube Estudantil",
+              desc: "Espaços de protagonismo juvenil organizados a partir da iniciativa de grupos de estudantes com mediação docente, incentivando a autonomia, a cooperação e a culminância de projetos culturais, científicos e esportivos."
+            }
+          ];
+
+          py += 1.5;
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(9.5);
+          doc.setTextColor(15, 23, 42);
+          if (py + 7 > presBottomLimit) {
+            doc.addPage();
+            py = 18;
+          }
+          doc.text("Este Catálogo está organizado em 6 (seis) seções curriculares:", margin, py);
+          py += 6;
+
+          for (const sec of sectionDescriptions) {
+            const theme = getAreaTheme(sec.area);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.8);
+            const descLines = doc.splitTextToSize(sec.desc, usableW);
+            const neededH = 5.5 + descLines.length * 4.2 + 3.5;
+
+            if (py + neededH > presBottomLimit) {
+              doc.addPage();
+              py = 18;
+            }
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9.2);
+            doc.setTextColor(...theme.rgb);
+            doc.text(sec.num, margin, py);
+            py += 4.6;
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.8);
+            doc.setTextColor(51, 65, 85);
+            for (const dl of descLines) {
+              doc.text(dl, margin, py);
+              py += 4.2;
+            }
+            py += 3.2;
+          }
+        }
+
+        // Caixa com critérios/filtros ativos no momento da exportação (catálogo parcial)
+        const activeFilterNotes = [];
+        if (!isFullCatalog) {
+          if (state.area) activeFilterNotes.push(`Área / Eixo filtrado: ${state.area}`);
+          if (state.onlyFasciculo) activeFilterNotes.push("Somente ofertas com fascículo disponível");
+          if (state.selectedProjetos.size > 0) {
+            activeFilterNotes.push(`Projetos (${state.projetosLogic === "AND" ? "E" : "OU"}): ${[...state.selectedProjetos].join(", ")}`);
+          }
+          if (state.selectedKeywords.size > 0) {
+            activeFilterNotes.push(`Palavras-chaves (${state.keywordsLogic === "AND" ? "E" : "OU"}): ${[...state.selectedKeywords].join(", ")}`);
+          }
+          if (state.search.trim()) {
+            activeFilterNotes.push(`Termo buscado: "${state.search.trim()}"`);
+          }
+        }
+
+        if (activeFilterNotes.length > 0) {
+          py += 2;
+          const noteLines = doc.splitTextToSize(activeFilterNotes.join(" • "), usableW - 10);
+          const boxH = 12 + noteLines.length * 4.5;
+          if (py + boxH > presBottomLimit) {
+            doc.addPage();
+            py = 18;
+          }
+          doc.setFillColor(248, 250, 252);
+          doc.setDrawColor(203, 213, 225);
+          doc.roundedRect(margin, py, usableW, boxH, 3, 3, "FD");
+
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(9);
+          doc.setTextColor(6, 95, 70);
+          doc.text("CRITÉRIOS DE SELEÇÃO APLICADOS:", margin + 5, py + 6.5);
+
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(8.8);
+          doc.setTextColor(51, 65, 85);
+          let ny = py + 12;
+          for (const nl of noteLines) {
+            doc.text(nl, margin + 5, ny);
+            ny += 4.5;
+          }
+          py += boxH + 6;
+        }
+
+        // Box com QR Code para o Catálogo Interativo Online
+        let portalBoxY = py + 3;
+        if (portalBoxY + 30 > presBottomLimit) {
+          doc.addPage();
+          portalBoxY = 18;
+        }
+        doc.setFillColor(236, 253, 245);
+        doc.setDrawColor(167, 243, 208);
+        doc.roundedRect(margin, portalBoxY, usableW, 30, 3.5, 3.5, "FD");
+
+        const siteQr = generateQrDataUrl(PUBLIC_SITE_URL, "#064E3B", 180);
+        if (siteQr) {
+          doc.addImage(siteQr, "PNG", margin + 4, portalBoxY + 3, 24, 24);
+        }
+
+        const textOffsetX = siteQr ? margin + 33 : margin + 6;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10);
+        doc.setTextColor(6, 78, 59);
+        doc.text("ACESSE O CATÁLOGO INTERATIVO ONLINE", textOffsetX, portalBoxY + 9.5);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(51, 65, 85);
+        doc.text(
+          "Aponte a câmera do celular para o QR Code ao lado ou clique no endereço abaixo",
+          textOffsetX,
+          portalBoxY + 15.5
+        );
+        doc.text("para pesquisar ementas, ler depoimentos e baixar novos cadernos:", textOffsetX, portalBoxY + 20);
+
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(4, 120, 87);
+        doc.textWithLink(PUBLIC_SITE_URL, textOffsetX, portalBoxY + 25.5, { url: PUBLIC_SITE_URL });
+
+        const presPageCount = doc.getNumberOfPages() - presFirstPage + 1;
+
+        // =====================================================================
+        // CÁLCULO DE PÁGINAS DOS ÍNDICES (POR ÁREA E POR PROJETOS SEDUC-CE)
+        // =====================================================================
+        const indexStartY = 34;
+        const indexMaxY = pageH - 18;
+
+        // Entradas do Índice por Área
+        const areaIndexEntries = [];
+        let lastAreaHeader = null;
+        sortedItems.forEach((item, idx) => {
+          const areaLabel = item.area || "Outras Ofertas";
+          if (areaLabel !== lastAreaHeader) {
+            areaIndexEntries.push({ type: "group", area: areaLabel });
+            lastAreaHeader = areaLabel;
+          }
+          areaIndexEntries.push({ type: "item", item, selectedIndex: idx });
+        });
+
+        // Entradas do Índice por Projetos SEDUC-CE
+        const projectMap = new Map();
+        sortedItems.forEach((item, idx) => {
+          splitProjects(item.projetos).forEach(proj => {
+            if (!projectMap.has(proj)) projectMap.set(proj, []);
+            projectMap.get(proj).push({ item, selectedIndex: idx });
+          });
+        });
+
+        const projectIndexEntries = [];
+        [...projectMap.keys()]
+          .sort((a, b) => a.localeCompare(b, "pt-BR"))
+          .forEach(proj => {
+            projectIndexEntries.push({ type: "projectGroup", project: proj });
+            projectMap.get(proj).forEach(entry => {
+              projectIndexEntries.push({ type: "item", item: entry.item, selectedIndex: entry.selectedIndex });
+            });
+          });
+
+        const buildIndexPages = entries => {
+          if (entries.length === 0) return [];
+          const pages = [[]];
+          let simY = indexStartY;
+          for (let i = 0; i < entries.length; i++) {
+            const entry = entries[i];
+            const isGroupHeader = entry.type === "group" || entry.type === "projectGroup";
+            const topGap = isGroupHeader && i > 0 ? 5 : 0;
+            const neededH = topGap + (isGroupHeader ? 10.5 : 7);
+            if (simY + neededH > indexMaxY && pages[pages.length - 1].length > 0) {
+              pages.push([]);
+              simY = indexStartY;
+            }
+            const effectiveTopGap = isGroupHeader && pages[pages.length - 1].length > 0 ? 5 : 0;
+            pages[pages.length - 1].push({ ...entry, topGap: effectiveTopGap });
+            simY += effectiveTopGap + (isGroupHeader ? 10.5 : 7);
+          }
+          return pages;
+        };
+
+        const areaIndexPages = buildIndexPages(areaIndexEntries);
+        const projectIndexPages = buildIndexPages(projectIndexEntries);
+        const hasFaqSection = Array.isArray(state.faqItems) && state.faqItems.length > 0;
+
+        if (hasFaqSection) {
+          if (areaIndexPages.length > 0) {
+            const lastAreaPage = areaIndexPages[areaIndexPages.length - 1];
+            const usedH = lastAreaPage.reduce(
+              (acc, e) => acc + (e.topGap || 0) + (e.type === "group" || e.type === "projectGroup" ? 10.5 : 7),
+              0
+            );
+            if (indexStartY + usedH + 14 > indexMaxY) {
+              areaIndexPages.push([{ type: "faqLink", topGap: 0 }]);
+            } else {
+              lastAreaPage.push({ type: "faqLink", topGap: 6 });
+            }
+          }
+          if (projectIndexPages.length > 0) {
+            const lastProjPage = projectIndexPages[projectIndexPages.length - 1];
+            const usedH = lastProjPage.reduce(
+              (acc, e) => acc + (e.topGap || 0) + (e.type === "group" || e.type === "projectGroup" ? 10.5 : 7),
+              0
+            );
+            if (indexStartY + usedH + 14 > indexMaxY) {
+              projectIndexPages.push([{ type: "faqLink", topGap: 0 }]);
+            } else {
+              lastProjPage.push({ type: "faqLink", topGap: 6 });
+            }
+          }
+        }
+
+        const areaIndexPageCount = areaIndexPages.length;
+        const projectIndexPageCount = projectIndexPages.length;
+        const totalIndexPages = areaIndexPageCount + projectIndexPageCount;
+        const indexFirstPageNum = doc.getNumberOfPages() + 1;
+
+        for (let p = 0; p < totalIndexPages; p++) {
+          doc.addPage();
+        }
+
+        // =====================================================================
+        // FICHAS DAS EMENTAS (1 POR PÁGINA INICIAL • 2 COLUNAS • PARCEIRO NO TOPO • QR CODE)
+        // =====================================================================
+        const itemStartPages = [];
+        const colGap = 4;
+        const colW = (usableW - colGap) / 2;
+        const bottomLimit = pageH - 13;
+
+        sortedItems.forEach(item => {
+          doc.addPage();
+          itemStartPages.push(doc.getNumberOfPages());
+          const theme = getAreaTheme(item.area);
+
+          // Cabeçalho colorido da ficha com assinatura institucional branca à esquerda e parceiro à direita
+          const itemParceiro = getParceiroForItem(item);
+          doc.setFillColor(...theme.rgb);
+          doc.rect(0, 0, pageW, 25, "F");
+
+          let headerTextX = margin;
+          if (seducWhitePng) {
+            doc.addImage(seducWhitePng, "PNG", margin, 4.2, 46, 15.8);
+            headerTextX = margin + 50;
+          }
+
+          const hasPartnerHeader = Boolean(itemParceiro && itemParceiro.parceiro);
+          const headerTextMaxW = hasPartnerHeader ? pageW - headerTextX - 58 : pageW - headerTextX - margin;
+
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(10);
+          doc.setTextColor(255, 255, 255);
+          const areaClip = doc.splitTextToSize(String(item.area || "").toUpperCase(), headerTextMaxW)[0];
+          doc.text(areaClip, headerTextX, 11);
+
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(8);
+          const subClip = doc.splitTextToSize(
+            `${item.modalidade} • Carga Horária: ${item.carga_horaria || "40 H/A"}`,
+            headerTextMaxW
+          )[0];
+          doc.text(subClip, headerTextX, 17.5);
+
+          if (hasPartnerHeader) {
+            const pBoxW = 44;
+            const pBoxH = 15.5;
+            const pBoxX = pageW - margin - pBoxW;
+            const pBoxY = 4.75;
+            doc.setFillColor(255, 255, 255);
+            doc.roundedRect(pBoxX, pBoxY, pBoxW, pBoxH, 2.5, 2.5, "F");
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(6.2);
+            doc.setTextColor(67, 56, 202);
+            doc.text("EM PARCERIA COM", pBoxX + pBoxW / 2, pBoxY + 5.2, { align: "center" });
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(7.6);
+            doc.setTextColor(15, 23, 42);
+            const pNameLines = doc.splitTextToSize(sanitizePdfText(itemParceiro.parceiro), pBoxW - 5);
+            doc.text(pNameLines.slice(0, 2), pBoxX + pBoxW / 2, pBoxY + 10.2, { align: "center" });
+
+            if (itemParceiro.siteUrl && /^https?:\/\//i.test(itemParceiro.siteUrl)) {
+              doc.link(pBoxX, pBoxY, pBoxW, pBoxH, { url: itemParceiro.siteUrl });
+            }
+          }
+
+          // Título da ementa abaixo do banner
+          let fy = 33;
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(12);
+          doc.setTextColor(...theme.rgb);
+          const titleLines = doc.splitTextToSize(sanitizePdfText(`${item.codigo} — ${item.titulo}`), usableW);
+          for (const tl of titleLines) {
+            doc.text(tl, margin, fy);
+            fy += 5.5;
+          }
+          fy += 1.5;
+
+          const drawBlock = (label, text, x, y, width) => {
+            const clean = sanitizePdfText(text).trim();
+            if (!clean) return 0;
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.2);
+            const lines = doc.splitTextToSize(clean, width - 5);
+            const boxH = 7.5 + lines.length * 3.7;
+
+            doc.setFillColor(...theme.lightRgb);
+            doc.rect(x, y, width, 5.2, "F");
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(7.5);
+            doc.setTextColor(...theme.rgb);
+            doc.text(label.toUpperCase(), x + 2.5, y + 3.7);
+
+            doc.setDrawColor(226, 232, 240);
+            doc.setLineWidth(0.2);
+            doc.rect(x, y, width, boxH);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.2);
+            doc.setTextColor(30, 41, 59);
+            let ty = y + 8.8;
+            for (const l of lines) {
+              doc.text(l, x + 2.5, ty);
+              ty += 3.7;
+            }
+            return boxH;
+          };
+
+          const measureBlockH = (text, width) => {
+            const clean = sanitizePdfText(text).trim();
+            if (!clean) return 0;
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.2);
+            const lines = doc.splitTextToSize(clean, width - 5);
+            return 7.5 + lines.length * 3.7;
+          };
+
+          const pairedBlocks = [
+            [
+              { label: "Objetivo Geral", value: item.objetivo_geral },
+              { label: "Justificativa", value: item.justificativa }
+            ],
+            [
+              { label: "Objetivos Específicos", value: item.objetivos_especificos },
+              { label: "Objetos do Conhecimento", value: item.objetos_conhecimento }
+            ],
+            [
+              { label: "Competência", value: item.competencia },
+              { label: "Habilidades", value: item.habilidades }
+            ],
+            [
+              { label: "Recursos Didáticos", value: item.recursos },
+              { label: "Avaliação", value: item.avaliacao }
+            ],
+            [
+              { label: "Sugestão Produto Final / Culminância", value: item.culminancia },
+              { label: "Observações", value: item.observacoes }
+            ],
+            [
+              { label: "Projetos Relacionados", value: item.projetos },
+              { label: "Palavras-chaves", value: item.palavras_chaves }
+            ]
+          ];
+
+          for (const [leftB, rightB] of pairedBlocks) {
+            const hL = measureBlockH(leftB.value, colW);
+            const hR = measureBlockH(rightB.value, colW);
+            const rowH = Math.max(hL, hR);
+            if (rowH === 0) continue;
+
+            if (fy + rowH > bottomLimit) {
+              doc.addPage();
+              fy = 16;
+            }
+
+            if (hL > 0 && hR > 0) {
+              drawBlock(leftB.label, leftB.value, margin, fy, colW);
+              drawBlock(rightB.label, rightB.value, margin + colW + colGap, fy, colW);
+            } else if (hL > 0) {
+              const fullH = measureBlockH(leftB.value, usableW);
+              if (fy + fullH > bottomLimit) {
+                doc.addPage();
+                fy = 16;
+              }
+              drawBlock(leftB.label, leftB.value, margin, fy, usableW);
+              fy += fullH + 2;
+              continue;
+            } else {
+              const fullH = measureBlockH(rightB.value, usableW);
+              if (fy + fullH > bottomLimit) {
+                doc.addPage();
+                fy = 16;
+              }
+              drawBlock(rightB.label, rightB.value, margin, fy, usableW);
+              fy += fullH + 2;
+              continue;
+            }
+
+            fy += rowH + 2;
+          }
+
+          // Referências em largura total
+          if (item.referencias && item.referencias.trim()) {
+            const refH = measureBlockH(item.referencias, usableW);
+            if (fy + refH > bottomLimit) {
+              doc.addPage();
+              fy = 16;
+            }
+            drawBlock("Referências", item.referencias, margin, fy, usableW);
+            fy += refH + 2.5;
+          }
+
+          // Card compacto com QR Code ao final da ficha (apenas se houver fascículo)
+          if (hasFasciculo(item.fasciculo)) {
+            const footerCardH = 18;
+            if (fy + footerCardH > bottomLimit) {
+              doc.addPage();
+              fy = 16;
+            }
+
+            doc.setFillColor(...theme.lightRgb);
+            doc.setDrawColor(...theme.rgb);
+            doc.setLineWidth(0.3);
+            doc.roundedRect(margin, fy, usableW, footerCardH, 2.5, 2.5, "FD");
+
+            const fascQr = generateQrDataUrl(item.fasciculo, theme.hex, 150);
+            if (fascQr) {
+              doc.addImage(fascQr, "PNG", margin + 2.5, fy + 2, 14, 14);
+            }
+
+            const qx = fascQr ? margin + 20 : margin + 4;
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(8.2);
+            doc.setTextColor(...theme.rgb);
+            doc.text("FASCÍCULO PEDAGÓGICO DISPONÍVEL", qx, fy + 6.8);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8);
+            doc.setTextColor(30, 41, 59);
+            const prefixText = "Leia o QR Code ao lado ou ";
+            doc.text(prefixText, qx, fy + 12.5);
+
+            const prefixW = doc.getTextWidth(prefixText);
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(...theme.rgb);
+            const linkLabel = "clique aqui para ver o fascículo.";
+            doc.textWithLink(linkLabel, qx + prefixW, fy + 12.5, { url: item.fasciculo });
+          }
+        });
+
+        // =====================================================================
+        // SEÇÃO DE PERGUNTAS FREQUENTES (FAQ) AO FINAL DO PDF
+        // =====================================================================
+        let faqStartPage = null;
+        if (hasFaqSection) {
+          doc.addPage();
+          faqStartPage = doc.getNumberOfPages();
+
+          doc.setFillColor(6, 78, 59);
+          doc.rect(0, 0, pageW, 24, "F");
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(13);
+          doc.setTextColor(255, 255, 255);
+          doc.text("PERGUNTAS FREQUENTES (FAQ)", margin, 15);
+          if (seducWhitePng) {
+            doc.addImage(seducWhitePng, "PNG", pageW - margin - 42, 4.5, 42, 14.5);
+          }
+
+          let fqY = 33;
+          const faqMaxY = pageH - 16;
+
+          state.faqItems.forEach((faq, fIdx) => {
+            const qText = sanitizePdfText(`${fIdx + 1}. ${faq.pergunta}`);
+            const aText = sanitizePdfText(faq.resposta);
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9.2);
+            const qLines = doc.splitTextToSize(qText, usableW - 8);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.5);
+            const aLines = doc.splitTextToSize(aText, usableW - 8);
+
+            const cardH = 8 + qLines.length * 4.2 + aLines.length * 3.9;
+            if (fqY + cardH > faqMaxY) {
+              doc.addPage();
+              fqY = 18;
+            }
+
+            doc.setFillColor(248, 250, 252);
+            doc.setDrawColor(203, 213, 225);
+            doc.setLineWidth(0.25);
+            doc.roundedRect(margin, fqY, usableW, cardH, 2.5, 2.5, "FD");
+
+            let ty = fqY + 5.5;
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9.2);
+            doc.setTextColor(6, 78, 59);
+            for (const ql of qLines) {
+              doc.text(ql, margin + 4, ty);
+              ty += 4.2;
+            }
+
+            ty += 0.8;
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.5);
+            doc.setTextColor(51, 65, 85);
+            for (const al of aLines) {
+              doc.text(al, margin + 4, ty);
+              ty += 3.9;
+            }
+
+            fqY += cardH + 3.5;
+          });
+        }
+
+        const drawFaqIndexBanner = (yPos, targetPageNum) => {
+          doc.setFillColor(241, 245, 249);
+          doc.setDrawColor(203, 213, 225);
+          doc.setLineWidth(0.25);
+          doc.roundedRect(margin, yPos - 4.8, usableW, 7.6, 1.8, 1.8, "FD");
+
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(8.8);
+          doc.setTextColor(30, 41, 59);
+          doc.text("SEÇÃO COMPLEMENTAR • PERGUNTAS FREQUENTES (FAQ)", margin + 3, yPos);
+
+          doc.setTextColor(6, 95, 70);
+          doc.text(`Pág. ${targetPageNum}`, pageW - margin - 3, yPos, { align: "right" });
+          doc.link(margin, yPos - 4.8, usableW, 7.6, { pageNumber: targetPageNum });
+        };
+
+        // =====================================================================
+        // PREENCHIMENTO DO ÍNDICE POR ÁREA DO CONHECIMENTO (COM LINKS INTERNOS)
+        // =====================================================================
+        areaIndexPages.forEach((entries, pIdx) => {
+          const indexPageNum = indexFirstPageNum + pIdx;
+          doc.setPage(indexPageNum);
+
+          doc.setFillColor(241, 245, 249);
+          doc.rect(0, 0, pageW, 24, "F");
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(13);
+          doc.setTextColor(6, 78, 59);
+          doc.text(
+            areaIndexPageCount > 1
+              ? `ÍNDICE POR ÁREA DO CONHECIMENTO / EIXO (${pIdx + 1}/${areaIndexPageCount})`
+              : "ÍNDICE POR ÁREA DO CONHECIMENTO / EIXO",
+            margin,
+            15
+          );
+
+          let iy = indexStartY;
+          for (const entry of entries) {
+            if (entry.topGap) iy += entry.topGap;
+            if (entry.type === "faqLink" && faqStartPage) {
+              drawFaqIndexBanner(iy, faqStartPage);
+              iy += 10;
+            } else if (entry.type === "group") {
+              const theme = getAreaTheme(entry.area);
+              doc.setFillColor(...theme.lightRgb);
+              doc.rect(margin, iy - 4.5, usableW, 6.8, "F");
+              doc.setFont("helvetica", "bold");
+              doc.setFontSize(9.5);
+              doc.setTextColor(...theme.rgb);
+              doc.text(sanitizePdfText(entry.area.toUpperCase()), margin + 2.5, iy);
+              iy += 10.5;
+            } else if (entry.type === "item") {
+              const { item, selectedIndex } = entry;
+              const targetPage = itemStartPages[selectedIndex];
+              const label = sanitizePdfText(`${item.codigo} — ${item.titulo}`);
+              const pageLabel = `Pág. ${targetPage}`;
+
+              doc.setFont("helvetica", "normal");
+              doc.setFontSize(9.2);
+              doc.setTextColor(30, 41, 59);
+
+              const maxTitleW = usableW - 22;
+              const clipped = doc.splitTextToSize(label, maxTitleW)[0];
+              doc.text(clipped, margin + 2, iy);
+
+              doc.setFont("helvetica", "bold");
+              doc.setTextColor(6, 95, 70);
+              doc.text(pageLabel, pageW - margin, iy, { align: "right" });
+
+              doc.link(margin, iy - 4.2, usableW, 6.2, { pageNumber: targetPage });
+
+              doc.setDrawColor(226, 232, 240);
+              doc.setLineWidth(0.2);
+              doc.line(margin + 2, iy + 1.8, pageW - margin, iy + 1.8);
+              iy += 7;
+            }
+          }
+        });
+
+        // =====================================================================
+        // PREENCHIMENTO DO ÍNDICE POR PROJETOS SEDUC-CE (COM LINKS INTERNOS)
+        // =====================================================================
+        projectIndexPages.forEach((entries, pIdx) => {
+          const indexPageNum = indexFirstPageNum + areaIndexPageCount + pIdx;
+          doc.setPage(indexPageNum);
+
+          doc.setFillColor(241, 245, 249);
+          doc.rect(0, 0, pageW, 24, "F");
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(13);
+          doc.setTextColor(6, 78, 59);
+          doc.text(
+            projectIndexPageCount > 1
+              ? `ÍNDICE POR PROJETOS SEDUC-CE (${pIdx + 1}/${projectIndexPageCount})`
+              : "ÍNDICE POR PROJETOS SEDUC-CE",
+            margin,
+            15
+          );
+
+          let iy = indexStartY;
+          for (const entry of entries) {
+            if (entry.topGap) iy += entry.topGap;
+            if (entry.type === "faqLink" && faqStartPage) {
+              drawFaqIndexBanner(iy, faqStartPage);
+              iy += 10;
+            } else if (entry.type === "projectGroup") {
+              doc.setFillColor(236, 253, 245);
+              doc.rect(margin, iy - 4.5, usableW, 6.8, "F");
+              doc.setFont("helvetica", "bold");
+              doc.setFontSize(9.5);
+              doc.setTextColor(6, 95, 70);
+              const clippedProj = doc.splitTextToSize(sanitizePdfText(entry.project.toUpperCase()), usableW - 5)[0];
+              doc.text(clippedProj, margin + 2.5, iy);
+              iy += 10.5;
+            } else if (entry.type === "item") {
+              const { item, selectedIndex } = entry;
+              const targetPage = itemStartPages[selectedIndex];
+              const label = sanitizePdfText(`${item.codigo} — ${item.titulo}`);
+              const pageLabel = `Pág. ${targetPage}`;
+
+              doc.setFont("helvetica", "normal");
+              doc.setFontSize(9.2);
+              doc.setTextColor(30, 41, 59);
+
+              const maxTitleW = usableW - 22;
+              const clipped = doc.splitTextToSize(label, maxTitleW)[0];
+              doc.text(clipped, margin + 2, iy);
+
+              doc.setFont("helvetica", "bold");
+              doc.setTextColor(6, 95, 70);
+              doc.text(pageLabel, pageW - margin, iy, { align: "right" });
+
+              doc.link(margin, iy - 4.2, usableW, 6.2, { pageNumber: targetPage });
+
+              doc.setDrawColor(226, 232, 240);
+              doc.setLineWidth(0.2);
+              doc.line(margin + 2, iy + 1.8, pageW - margin, iy + 1.8);
+              iy += 7;
+            }
+          }
+        });
+
+        // =====================================================================
+        // RODAPÉ COM NUMERAÇÃO GLOBAL EM TODAS AS PÁGINAS (EXCETO CAPA)
+        // =====================================================================
+        const totalPdfPages = doc.getNumberOfPages();
+        for (let p = 2; p <= totalPdfPages; p++) {
+          doc.setPage(p);
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(7.8);
+          doc.setTextColor(100, 116, 139);
+          doc.text(
+            `Catálogo de Componentes Curriculares Eletivos e Clubes Estudantis — SEDUC-CE • Página ${p} de ${totalPdfPages}`,
+            pageW / 2,
+            pageH - 7,
+            { align: "center" }
+          );
+        }
+
+        const fileName = isFullCatalog
+          ? "Catalogo_Completo_Eletivas_Clubes_SEDUC_CE.pdf"
+          : `Meu_Catalogo_Eletivas_SEDUC_CE_${sortedItems.length}_itens.pdf`;
+        doc.save(fileName);
+        showToast("PDF gerado com sucesso!", "success");
+      } catch (err) {
+        console.error("Erro ao gerar PDF:", err);
+        showToast("Ocorreu um erro ao gerar o PDF.", "error");
+      } finally {
+        state.isGeneratingPdf = false;
+        updateSelectionUI();
+      }
+    }
+
+    // =========================================================================
+    // EVENTOS E INICIALIZAÇÃO
+    // =========================================================================
+    function showWelcomeModalIfFirstVisit() {
+      const seen = localStorage.getItem(STORAGE_KEY_TOUR_SEEN);
+      if (seen === "1") return;
+      const modal = document.getElementById("tutorial-welcome-modal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeWelcomeModal() {
+      const modal = document.getElementById("tutorial-welcome-modal");
+      const dontShowCb = document.getElementById("checkbox-welcome-dont-show");
+      if (dontShowCb && dontShowCb.checked) {
+        localStorage.setItem(STORAGE_KEY_TOUR_SEEN, "1");
+      }
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function bindEvents() {
+      document.getElementById("search-input")?.addEventListener("input", e => {
+        state.search = e.target.value;
+        applyFilters();
+      });
+
+      document.getElementById("filter-area")?.addEventListener("change", e => {
+        state.area = e.target.value;
+        applyFilters();
+      });
+
+      document.getElementById("filter-fasciculo-only")?.addEventListener("change", e => {
+        state.onlyFasciculo = e.target.checked;
+        applyFilters();
+      });
+
+      document.getElementById("filter-parceiros-only")?.addEventListener("change", e => {
+        state.onlyParceiros = e.target.checked;
+        applyFilters();
+      });
+
+      document.getElementById("toggle-projetos-drawer")?.addEventListener("click", () => {
+        state.projetosExpanded = !state.projetosExpanded;
+        document.getElementById("projetos-drawer-body")?.classList.toggle("hidden", !state.projetosExpanded);
+        document.getElementById("chevron-projetos")?.classList.toggle("rotate-180", state.projetosExpanded);
+        document.getElementById("toggle-projetos-drawer")?.setAttribute("aria-expanded", String(state.projetosExpanded));
+      });
+
+      document.getElementById("toggle-keywords-drawer")?.addEventListener("click", () => {
+        state.keywordsExpanded = !state.keywordsExpanded;
+        document.getElementById("keywords-drawer-body")?.classList.toggle("hidden", !state.keywordsExpanded);
+        document.getElementById("chevron-keywords")?.classList.toggle("rotate-180", state.keywordsExpanded);
+        document.getElementById("toggle-keywords-drawer")?.setAttribute("aria-expanded", String(state.keywordsExpanded));
+      });
+
+      document.getElementById("projetos-checkboxes")?.addEventListener("change", e => {
+        const proj = e.target.getAttribute("data-projeto-cb");
+        if (!proj) return;
+        if (e.target.checked) state.selectedProjetos.add(proj);
+        else state.selectedProjetos.delete(proj);
+        applyFilters();
+      });
+
+      document.querySelectorAll(".logic-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const group = btn.getAttribute("data-logic-group");
+          const logic = btn.getAttribute("data-logic");
+          if (group === "projetos") state.projetosLogic = logic;
+          if (group === "keywords") state.keywordsLogic = logic;
+
+          document.querySelectorAll(`.logic-btn[data-logic-group="${group}"]`).forEach(b => {
+            const active = b.getAttribute("data-logic") === logic;
+            b.className = active
+              ? "logic-btn px-2 py-0.5 rounded-md font-semibold bg-emerald-700 text-white transition cursor-pointer"
+              : "logic-btn px-2 py-0.5 rounded-md font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer";
+          });
+          applyFilters();
+        });
+      });
+
+      document.getElementById("keyword-filter-input")?.addEventListener("input", e => {
+        state.keywordTagSearch = e.target.value;
+        renderKeywordTags();
+      });
+
+      document.getElementById("keywords-tags")?.addEventListener("click", e => {
+        const btn = e.target.closest("[data-keyword-tag]");
+        if (!btn) return;
+        const tag = btn.getAttribute("data-keyword-tag");
+        if (state.selectedKeywords.has(tag)) state.selectedKeywords.delete(tag);
+        else state.selectedKeywords.add(tag);
+        renderKeywordTags();
+        applyFilters();
+      });
+
+      document.getElementById("active-filters-chips")?.addEventListener("click", e => {
+        const btn = e.target.closest("[data-remove-chip-type]");
+        if (!btn) return;
+        const type = btn.getAttribute("data-remove-chip-type");
+        const val = btn.getAttribute("data-remove-chip-val");
+
+        if (type === "search") {
+          state.search = "";
+          const inp = document.getElementById("search-input");
+          if (inp) inp.value = "";
+        } else if (type === "area") {
+          state.area = "";
+          const sel = document.getElementById("filter-area");
+          if (sel) sel.value = "";
+        } else if (type === "fasciculo") {
+          state.onlyFasciculo = false;
+          const cb = document.getElementById("filter-fasciculo-only");
+          if (cb) cb.checked = false;
+        } else if (type === "parceiros") {
+          state.onlyParceiros = false;
+          const cb = document.getElementById("filter-parceiros-only");
+          if (cb) cb.checked = false;
+        } else if (type === "projeto") {
+          state.selectedProjetos.delete(val);
+          const cb = document.querySelector(`[data-projeto-cb="${CSS.escape(val)}"]`);
+          if (cb) cb.checked = false;
+        } else if (type === "keyword") {
+          state.selectedKeywords.delete(val);
+          renderKeywordTags();
+        }
+        applyFilters();
+      });
+
+      document.getElementById("btn-reset-filters")?.addEventListener("click", () => {
+        state.search = "";
+        state.area = "";
+        state.onlyFasciculo = false;
+        state.onlyParceiros = false;
+        state.selectedProjetos.clear();
+        state.selectedKeywords.clear();
+        state.keywordTagSearch = "";
+
+        const sInp = document.getElementById("search-input");
+        if (sInp) sInp.value = "";
+        const aSel = document.getElementById("filter-area");
+        if (aSel) aSel.value = "";
+        const fCb = document.getElementById("filter-fasciculo-only");
+        if (fCb) fCb.checked = false;
+        const pCb = document.getElementById("filter-parceiros-only");
+        if (pCb) pCb.checked = false;
+        const kInp = document.getElementById("keyword-filter-input");
+        if (kInp) kInp.value = "";
+
+        document.querySelectorAll("[data-projeto-cb]").forEach(cb => (cb.checked = false));
+        renderKeywordTags();
+        applyFilters();
+      });
+
+      document.getElementById("page-size-select")?.addEventListener("change", e => {
+        state.pageSize = Number(e.target.value) || 25;
+        state.page = 1;
+        renderTable();
+      });
+
+      document.getElementById("checkbox-page-all")?.addEventListener("change", e => {
+        const startIdx = (state.page - 1) * state.pageSize;
+        const pageItems = state.filtered.slice(startIdx, startIdx + state.pageSize);
+        pageItems.forEach(item => {
+          if (e.target.checked) state.selectedCodes.add(item.codigo);
+          else state.selectedCodes.delete(item.codigo);
+        });
+        saveSelectionToStorage();
+        renderTable();
+        updateSelectionUI();
+      });
+
+      document.getElementById("catalog-tbody")?.addEventListener("change", e => {
+        const code = e.target.getAttribute("data-select-code");
+        if (code) toggleItemSelection(code);
+      });
+
+      document.getElementById("catalog-tbody")?.addEventListener("click", e => {
+        if (e.target.closest(".select-col-cell")) return;
+        const row = e.target.closest("tr[data-code]");
+        if (!row) return;
+        openDetailModal(row.getAttribute("data-code"), "ementa");
+      });
+
+      document.getElementById("pagination-controls")?.addEventListener("click", e => {
+        const btn = e.target.closest("[data-page]");
+        if (!btn || btn.disabled) return;
+        state.page = Number(btn.getAttribute("data-page")) || 1;
+        renderTable();
+      });
+
+      document.getElementById("btn-clear-selection")?.addEventListener("click", () => {
+        state.selectedCodes.clear();
+        saveSelectionToStorage();
+        renderTable();
+        updateSelectionUI();
+        showToast("Seleção limpa.");
+      });
+
+      document.getElementById("btn-generate-pdf")?.addEventListener("click", generateSelectedPDF);
+
+      document.getElementById("btn-refresh-sheet")?.addEventListener("click", async () => {
+        await fetchOfficialSheetData(true);
+        populateFilterControls();
+        applyFilters();
+      });
+
+      // Modal de Ementa
+      document.getElementById("btn-close-modal")?.addEventListener("click", closeDetailModal);
+      document.getElementById("btn-close-modal-footer")?.addEventListener("click", closeDetailModal);
+      document.getElementById("detail-modal")?.addEventListener("click", e => {
+        if (e.target.id === "detail-modal") closeDetailModal();
+      });
+      document.getElementById("tab-btn-ementa")?.addEventListener("click", () => switchModalTab("ementa"));
+      document.getElementById("tab-btn-depoimentos")?.addEventListener("click", () => switchModalTab("depoimentos"));
+      document.getElementById("tab-btn-parceiro")?.addEventListener("click", () => switchModalTab("parceiro"));
+      document.getElementById("btn-modal-toggle-select")?.addEventListener("click", () => {
+        if (state.activeModalCode) toggleItemSelection(state.activeModalCode);
+      });
+
+      // Modal FAQ
+      document.getElementById("btn-open-faq")?.addEventListener("click", openFaqModal);
+      document.getElementById("btn-close-faq")?.addEventListener("click", closeFaqModal);
+      document.getElementById("btn-close-faq-footer")?.addEventListener("click", closeFaqModal);
+      document.getElementById("faq-modal")?.addEventListener("click", e => {
+        if (e.target.id === "faq-modal") closeFaqModal();
+      });
+
+      // Lightbox
+      document.getElementById("btn-lightbox-close")?.addEventListener("click", closeLightbox);
+      document.getElementById("btn-lightbox-prev")?.addEventListener("click", () => {
+        state.lightboxIndex -= 1;
+        renderLightbox();
+      });
+      document.getElementById("btn-lightbox-next")?.addEventListener("click", () => {
+        state.lightboxIndex += 1;
+        renderLightbox();
+      });
+      document.getElementById("photo-lightbox")?.addEventListener("click", e => {
+        if (e.target.id === "photo-lightbox") closeLightbox();
+      });
+
+      // Tutorial
+      document.getElementById("btn-open-tutorial")?.addEventListener("click", () => startTour(0));
+      document.getElementById("btn-tutorial-skip")?.addEventListener("click", closeWelcomeModal);
+      document.getElementById("btn-tutorial-start")?.addEventListener("click", () => {
+        closeWelcomeModal();
+        startTour(0);
+      });
+      document.getElementById("btn-tour-end")?.addEventListener("click", endTour);
+      document.getElementById("btn-tour-prev")?.addEventListener("click", () => {
+        if (state.tourStep > 0) {
+          state.tourStep -= 1;
+          renderTourStep();
+        }
+      });
+      document.getElementById("btn-tour-next")?.addEventListener("click", () => {
+        if (state.tourStep < TOUR_STEPS.length - 1) {
+          state.tourStep += 1;
+          renderTourStep();
+        } else {
+          endTour();
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (state.tourStep >= 0) renderTourStep();
+      });
+
+      window.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          if (!document.getElementById("photo-lightbox")?.classList.contains("hidden")) {
+            closeLightbox();
+          } else if (state.tourStep >= 0) {
+            endTour();
+          } else if (!document.getElementById("faq-modal")?.classList.contains("hidden")) {
+            closeFaqModal();
+          } else if (state.activeModalCode) {
+            closeDetailModal();
+          }
+        } else if (!document.getElementById("photo-lightbox")?.classList.contains("hidden")) {
+          if (e.key === "ArrowLeft") {
+            state.lightboxIndex -= 1;
+            renderLightbox();
+          } else if (e.key === "ArrowRight") {
+            state.lightboxIndex += 1;
+            renderLightbox();
+          }
+        }
+      });
+    }
+
+    async function init() {
+      renderBrandLogosInDom();
+      syncFilterDrawersInitialState();
+      loadSelectionFromStorage();
+      bindEvents();
+      await fetchOfficialSheetData(false);
+      populateFilterControls();
+      applyFilters();
+      showWelcomeModalIfFirstVisit();
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
