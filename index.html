@@ -426,8 +426,8 @@
           type="button"
           class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl text-slate-600 hover:text-slate-900 inline-flex items-center gap-2 transition cursor-pointer shrink-0"
         >
-          <span>Depoimentos &amp; Vivências</span>
-          <span id="tab-depoimentos-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">0</span>
+          <span>Depoimentos</span>
+          <span id="tab-depoimentos-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-200">0</span>
         </button>
         <button
           id="tab-btn-parceiro"
@@ -733,8 +733,8 @@
         resposta: "Você pode selecionar múltiplos projetos ou palavras-chaves e escolher o modo de combinação: 'OU' exibe ofertas vinculadas a pelo menos um dos critérios marcados; 'E' exibe apenas ofertas que atendem simultaneamente a todos os critérios marcados."
       },
       {
-        pergunta: "Como funciona a aba 'Depoimentos & Vivências'?",
-        resposta: "Dentro de cada ementa, a aba 'Depoimentos & Vivências' reúne relatos e registros fotográficos enviados por professores e estudantes das escolas estaduais que já desenvolveram aquela eletiva ou clube."
+        pergunta: "Como funciona a aba 'Depoimentos'?",
+        resposta: "Dentro de cada ementa, a aba 'Depoimentos' reúne relatos e registros fotográficos enviados por professores e estudantes das escolas estaduais que já desenvolveram aquela eletiva ou clube."
       }
     ];
 
@@ -1809,7 +1809,7 @@
 
           const depTag =
             depCount > 0
-              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">💬 ${depCount} ${depCount === 1 ? "depoimento" : "depoimentos"}</span>`
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">💬 ${depCount} ${depCount === 1 ? "depoimento" : "depoimentos"}</span>`
               : "";
 
           const projectsCellHtml =
@@ -2296,7 +2296,7 @@
           submitBanner +
           `
           <div class="py-12 px-4 text-center bg-slate-50/60 border border-dashed border-slate-200 rounded-2xl space-y-2">
-            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 mx-auto flex items-center justify-center text-xl">💬</div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 mx-auto flex items-center justify-center text-xl">💬</div>
             <h4 class="text-sm sm:text-base font-bold text-slate-800">Ainda não há depoimentos publicados para esta oferta</h4>
             <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
               Assim que professores e estudantes compartilharem suas experiências com <strong>${escapeHtml(item.titulo)}</strong>, os relatos e registros fotográficos aparecerão aqui!
@@ -2314,15 +2314,37 @@
                   ${dep.fotos
                     .map(
                       (photoUrl, photoIdx) => `
-                      <button
-                        type="button"
-                        data-open-lightbox-dep="${depIdx}"
-                        data-open-lightbox-photo="${photoIdx}"
-                        class="group relative aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer"
-                      >
-                        <img src="${escapeHtml(photoUrl)}" alt="Foto ${photoIdx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" loading="lazy" />
-                        <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-medium">Ampliar</span>
-                      </button>`
+                      <div class="relative aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                        <button
+                          type="button"
+                          data-open-lightbox-dep="${depIdx}"
+                          data-open-lightbox-photo="${photoIdx}"
+                          class="group w-full h-full block focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer"
+                        >
+                          <img
+                            src="${escapeHtml(photoUrl)}"
+                            alt="Foto ${photoIdx + 1}"
+                            class="w-full h-full object-cover group-hover:scale-105 transition duration-200"
+                            loading="lazy"
+                            onerror="const wrap=this.closest('button'); wrap.classList.add('hidden'); wrap.nextElementSibling.classList.remove('hidden'); wrap.nextElementSibling.classList.add('flex');"
+                          />
+                          <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-medium">Ampliar</span>
+                        </button>
+                        <a
+                          href="${escapeHtml(photoUrl)}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Abrir imagem no Google Drive"
+                          class="hidden w-full h-full p-2.5 flex-col items-center justify-center text-center gap-1 bg-slate-50 hover:bg-emerald-50/60 text-slate-600 transition"
+                        >
+                          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                          </svg>
+                          <span class="text-[10px] leading-tight font-medium text-slate-600">
+                            Você só pode visualizar imagens se estiver logado em um e-mail institucional.
+                          </span>
+                        </a>
+                      </div>`
                     )
                     .join("")}
                 </div>`
@@ -2330,12 +2352,9 @@
 
           return `
             <article class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <div class="font-bold text-slate-900 text-sm">${escapeHtml(dep.autor)}</div>
-                  ${metaParts.length > 0 ? `<div class="text-xs text-slate-500">${escapeHtml(metaParts.join(" • "))}</div>` : ""}
-                </div>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${areaTheme.badgeClass}">Prática Compartilhada</span>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">${escapeHtml(dep.autor)}</div>
+                ${metaParts.length > 0 ? `<div class="text-xs text-slate-500">${escapeHtml(metaParts.join(" • "))}</div>` : ""}
               </div>
               <blockquote class="pl-3.5 border-l-4 border-emerald-600/60 text-xs sm:text-sm text-slate-700 italic leading-relaxed whitespace-pre-line">
                 “${escapeHtml(dep.texto)}”
