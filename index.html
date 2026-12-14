@@ -614,7 +614,7 @@
     // =========================================================================
     const SHEET_ID = "1W94Z7R6LjAMtxC4EuSIisU5l3hnzJKUAK_NyzjgJCGs";
     const PUBLIC_SITE_URL = "https://coeti-ce.github.io/catalogo/";
-
+    const DEPOIMENTO_FORM_URL = "https://forms.gle/oJc2jvDWWXaF5hQU8";
     /**
      * URLs diretas (raw.githubusercontent.com) dos logotipos oficiais hospedados na branch images.
      */
@@ -2251,21 +2251,20 @@
       if (!container) return;
 
       const submitBanner = `
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div class="space-y-0.5">
-            <h4 class="text-xs sm:text-sm font-bold text-slate-800">Já vivenciou esta eletiva ou clube na sua escola?</h4>
-            <p class="text-xs text-slate-600">Compartilhe relatos e fotos da culminância com toda a rede estadual.</p>
+            <h4 class="text-xs sm:text-sm font-bold text-emerald-950">Já vivenciou esta eletiva ou clube na sua escola?</h4>
+            <p class="text-xs text-emerald-900/80">Compartilhe relatos e fotos da culminância com toda a rede estadual.</p>
           </div>
-          <button
+          <a
             id="btn-send-depoimento"
-            type="button"
-            disabled
-            title="O formulário oficial de envio de depoimentos será ativado em breve"
-            class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-200 text-slate-600 text-xs sm:text-sm font-semibold border border-slate-300 cursor-not-allowed"
+            href="${escapeHtml(DEPOIMENTO_FORM_URL)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-2xs transition"
           >
-            <span>Mande o seu depoimento</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-100 text-amber-900 border border-amber-300">Em breve!</span>
-          </button>
+            <span>Mande o seu depoimento ↗</span>
+          </a>
         </div>`;
 
       if (deps.length === 0) {
@@ -2482,8 +2481,8 @@
         }
       },
       {
-        title: "6. Envio de Depoimentos (Em breve)",
-        desc: "Futuramente, professores e estudantes poderão enviar relatos e fotos da culminância diretamente por este botão para publicação no catálogo.",
+        title: "6. Envio de Depoimentos e Vivências",
+        desc: "Professores e estudantes podem enviar relatos e registros fotográficos da culminância diretamente por este botão para publicação no catálogo após validação da COETI.",
         target: () => document.getElementById("btn-send-depoimento"),
         before: () => {
           if (!state.activeModalCode) {
