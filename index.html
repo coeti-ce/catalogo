@@ -3974,50 +3974,87 @@
             fy += refH + 2.5;
           }
 
-          // Aviso atemporal para ementas que exigem adesão específica (ignora continuidade / Módulo II)
+          // Cards finais: Fascículo (esquerda) e Oferta com Adesão Específica (direita) lado a lado quando ambos existirem
           const itemInscInfo = getParceiroInscricaoInfo(itemParceiro, item.titulo);
-          if (itemInscInfo && !itemInscInfo.isContinuation) {
-            doc.setFont("helvetica", "normal"); doc.setFontSize(7.8);
-            const line2Text = "ou procure sua regional (CREDE/SEFOR) para confirmar o período e as orientações de adesão.";
-            const line2Lines = doc.splitTextToSize(line2Text, usableW - 8);
-            const adesaoBoxH = 10.5 + line2Lines.length * 3.5 + 2.2;
-            if (fy + adesaoBoxH > bottomLimit) { doc.addPage(); fy = 16; }
-            doc.setFillColor(238, 242, 255); doc.setDrawColor(99, 102, 241); doc.setLineWidth(0.28);
-            doc.roundedRect(margin, fy, usableW, adesaoBoxH, 2.2, 2.2, "FD");
-            doc.setFont("helvetica", "bold"); doc.setFontSize(7.4); doc.setTextColor(67, 56, 202);
-            doc.text("OFERTA COM ADESÃO ESPECÍFICA", margin + 4, fy + 4.8);
-            doc.setFont("helvetica", "normal"); doc.setFontSize(7.8); doc.setTextColor(30, 41, 59);
-            const part1 = "Esta unidade curricular exige adesão específica. Consulte o ";
-            doc.text(part1, margin + 4, fy + 9.4);
-            const part1W = doc.getTextWidth(part1);
-            const linkWord = "catálogo online";
-            doc.setFont("helvetica", "bold"); doc.setTextColor(67, 56, 202);
-            doc.textWithLink(linkWord, margin + 4 + part1W, fy + 9.4, { url: PUBLIC_SITE_URL });
-            const linkWordW = doc.getTextWidth(linkWord);
-            doc.setDrawColor(67, 56, 202); doc.setLineWidth(0.18);
-            doc.line(margin + 4 + part1W, fy + 9.9, margin + 4 + part1W + linkWordW, fy + 9.9);
-            doc.setFont("helvetica", "normal"); doc.setTextColor(30, 41, 59);
-            let ay = fy + 13.0;
-            for (const l2 of line2Lines) { doc.text(l2, margin + 4, ay); ay += 3.5; }
-            fy += adesaoBoxH + 2.5;
-          }
+          const showAdesaoCard = Boolean(itemInscInfo && !itemInscInfo.isContinuation);
+          const showFascCard = hasFasciculo(item.fasciculo);
 
-          if (hasFasciculo(item.fasciculo)) {
-            const footerCardH = 18;
-            if (fy + footerCardH > bottomLimit) { doc.addPage(); fy = 16; }
-            doc.setFillColor(...theme.lightRgb); doc.setDrawColor(...theme.rgb); doc.setLineWidth(0.3);
-            doc.roundedRect(margin, fy, usableW, footerCardH, 2.5, 2.5, "FD");
-            const fascQr = generateQrDataUrl(item.fasciculo, theme.hex, 150, "image/jpeg");
-            if (fascQr) doc.addImage(fascQr, "JPEG", margin + 2.5, fy + 2, 14, 14, `qr_fasc_${itemIdx}`, "FAST");
-            const qx = fascQr ? margin + 20 : margin + 4;
-            doc.setFont("helvetica", "bold"); doc.setFontSize(8.2); doc.setTextColor(...theme.rgb);
-            doc.text("FASCÍCULO PEDAGÓGICO DISPONÍVEL", qx, fy + 6.8);
-            doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(30, 41, 59);
-            const prefixText = "Leia o QR Code ao lado ou ";
-            doc.text(prefixText, qx, fy + 12.5);
-            const prefixW = doc.getTextWidth(prefixText);
-            doc.setFont("helvetica", "bold"); doc.setTextColor(...theme.rgb);
-            doc.textWithLink("clique aqui para ver o fascículo.", qx + prefixW, fy + 12.5, { url: item.fasciculo });
+          if (showFascCard || showAdesaoCard) {
+            const drawFasciculoCard = (x, y, width, height) => {
+              doc.setFillColor(...theme.lightRgb); doc.setDrawColor(...theme.rgb); doc.setLineWidth(0.3);
+              doc.roundedRect(x, y, width, height, 2.4, 2.4, "FD");
+              const qrSize = 14;
+              const qrY = y + (height - qrSize) / 2;
+              const fascQr = generateQrDataUrl(item.fasciculo, theme.hex, 150, "image/jpeg");
+              if (fascQr) doc.addImage(fascQr, "JPEG", x + 2.5, qrY, qrSize, qrSize, `qr_fasc_${itemIdx}`, "FAST");
+              const qx = fascQr ? x + 19.5 : x + 4;
+              const isCompact = width < usableW - 10;
+
+              doc.setFont("helvetica", "bold"); doc.setFontSize(isCompact ? 7.3 : 8.2); doc.setTextColor(...theme.rgb);
+              doc.text("FASCÍCULO PEDAGÓGICO DISPONÍVEL", qx, isCompact ? y + 6.5 : y + 6.8);
+
+              doc.setFont("helvetica", "normal"); doc.setFontSize(isCompact ? 7.2 : 8); doc.setTextColor(30, 41, 59);
+              if (isCompact) {
+                doc.text("Leia o QR Code ao lado ou", qx, y + 11.2);
+                doc.setFont("helvetica", "bold"); doc.setTextColor(...theme.rgb);
+                doc.textWithLink("clique aqui para ver o fascículo.", qx, y + 15.0, { url: item.fasciculo });
+              } else {
+                const prefixText = "Leia o QR Code ao lado ou";
+                doc.text(prefixText, qx, y + 12.5);
+                const prefixW = doc.getTextWidth(prefixText) + doc.getTextWidth(" ");
+                doc.setFont("helvetica", "bold"); doc.setTextColor(...theme.rgb);
+                doc.textWithLink("clique aqui para ver o fascículo.", qx + prefixW, y + 12.5, { url: item.fasciculo });
+              }
+            };
+
+            const drawAdesaoCard = (x, y, width, height) => {
+              doc.setFillColor(238, 242, 255); doc.setDrawColor(99, 102, 241); doc.setLineWidth(0.28);
+              doc.roundedRect(x, y, width, height, 2.2, 2.2, "FD");
+              doc.setFont("helvetica", "bold"); doc.setFontSize(7.3); doc.setTextColor(67, 56, 202);
+              doc.text("OFERTA COM ADESÃO ESPECÍFICA", x + 3.5, y + 5.2);
+
+              doc.setFont("helvetica", "normal"); doc.setFontSize(7.3); doc.setTextColor(30, 41, 59);
+              const isCompact = width < usableW - 10;
+              if (isCompact) {
+                doc.text("Esta unidade curricular exige adesão específica.", x + 3.5, y + 9.4);
+                const consultPrefix = "Consulte o";
+                doc.text(consultPrefix, x + 3.5, y + 13.0);
+                const linkX = x + 3.5 + doc.getTextWidth(consultPrefix) + doc.getTextWidth(" ");
+                const linkWord = "catálogo online";
+                doc.setFont("helvetica", "bold"); doc.setTextColor(67, 56, 202);
+                doc.textWithLink(linkWord, linkX, y + 13.0, { url: PUBLIC_SITE_URL });
+                const linkWordW = doc.getTextWidth(linkWord);
+                doc.setDrawColor(67, 56, 202); doc.setLineWidth(0.18);
+                doc.line(linkX, y + 13.5, linkX + linkWordW, y + 13.5);
+                doc.setFont("helvetica", "normal"); doc.setTextColor(30, 41, 59);
+                doc.text(" ou procure sua regional (CREDE/SEFOR).", linkX + linkWordW, y + 13.0);
+                doc.text("Confirme o período e as orientações de adesão.", x + 3.5, y + 16.6);
+              } else {
+                const part1 = "Esta unidade curricular exige adesão específica. Consulte o";
+                doc.text(part1, x + 4, y + 9.6);
+                const linkX = x + 4 + doc.getTextWidth(part1) + doc.getTextWidth(" ");
+                const linkWord = "catálogo online";
+                doc.setFont("helvetica", "bold"); doc.setTextColor(67, 56, 202);
+                doc.textWithLink(linkWord, linkX, y + 9.6, { url: PUBLIC_SITE_URL });
+                const linkWordW = doc.getTextWidth(linkWord);
+                doc.setDrawColor(67, 56, 202); doc.setLineWidth(0.18);
+                doc.line(linkX, y + 10.1, linkX + linkWordW, y + 10.1);
+                doc.setFont("helvetica", "normal"); doc.setTextColor(30, 41, 59);
+                doc.text("ou procure sua regional (CREDE/SEFOR) para confirmar o período e as orientações de adesão.", x + 4, y + 13.4);
+              }
+            };
+
+            const cardH = showFascCard && showAdesaoCard ? 20 : showFascCard ? 18 : 16.5;
+            if (fy + cardH > bottomLimit) { doc.addPage(); fy = 16; }
+
+            if (showFascCard && showAdesaoCard) {
+              drawFasciculoCard(margin, fy, colW, cardH);
+              drawAdesaoCard(margin + colW + colGap, fy, colW, cardH);
+            } else if (showFascCard) {
+              drawFasciculoCard(margin, fy, usableW, cardH);
+            } else {
+              drawAdesaoCard(margin, fy, usableW, cardH);
+            }
           }
         });
 
