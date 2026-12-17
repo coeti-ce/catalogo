@@ -4794,6 +4794,18 @@
         renderAvisosTicker();
         syncDynamicTotalLabels();
         populateFilterControls();
+        // Permite abrir o catálogo já filtrado via URL (ex.: ?area=Matemática e suas Tecnologias)
+        const urlArea = new URLSearchParams(window.location.search).get("area");
+        if (urlArea) {
+          const areaSelect = document.getElementById("filter-area");
+          const matchedOption = areaSelect
+            ? Array.from(areaSelect.options).find(opt => normalizeText(opt.value) === normalizeText(urlArea))
+            : null;
+          if (matchedOption && matchedOption.value) {
+            state.area = matchedOption.value;
+            areaSelect.value = matchedOption.value;
+          }
+        }
         applyFilters();
         // Atualiza silenciosamente Parceiros e Avisos em segundo plano se abriu do cache local
         if (state.loadedFromCache) {
