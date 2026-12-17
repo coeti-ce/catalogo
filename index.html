@@ -576,7 +576,7 @@
       </svg>
     </button>
     <div class="max-w-4xl max-h-[85vh] flex flex-col items-center gap-3">
-      <img id="lightbox-img" src="" alt="Registro fotográfico ampliado" class="max-h-[75vh] w-auto rounded-2xl shadow-2xl object-contain" />
+      <img id="lightbox-img" src="" alt="Registro fotográfico ampliado" referrerpolicy="no-referrer" class="max-h-[75vh] w-auto rounded-2xl shadow-2xl object-contain" />
       <div class="text-center text-white/90 text-xs sm:text-sm space-y-0.5">
         <div id="lightbox-caption" class="font-medium"></div>
         <div id="lightbox-counter" class="text-white/60 text-xs"></div>
@@ -707,7 +707,7 @@
 
   <script>
     // =========================================================================
-    // 1. CONFIGURAÇÃO DA PLANILHA OFICIAL E LOGOTIPOS EXTERNOS
+    // 1. CONFIGURAÇÃO DA PLANILHA OFICIAL, LOGOTIPOS, PALETAS E ESTADO GLOBAL
     // =========================================================================
     const SHEET_ID = "1W94Z7R6LjAMtxC4EuSIisU5l3hnzJKUAK_NyzjgJCGs";
     const PUBLIC_SITE_URL = "https://coeti-ce.github.io/catalogo/";
@@ -723,6 +723,9 @@
         : TALLY_EMBED_BASE_URL;
     }
 
+    /**
+     * URLs diretas (raw.githubusercontent.com) dos logotipos oficiais hospedados na branch images.
+     */
     const BRAND_LOGOS = {
       brasaoColoridoUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/002_marca_horizontal_color.png",
       seducBrancoUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/marca_horizontal_branca.png",
@@ -736,7 +739,8 @@
     const STORAGE_KEY_AVISOS_CLOSED = "seduc_ce_catalogo_avisos_closed_session_v1";
     const STORAGE_KEY_CACHE_ITEMS = "seduc_ce_catalogo_cache_items_v3";
     const STORAGE_KEY_CACHE_LOGOS = "seduc_ce_catalogo_cache_logos_v3";
-    const STORAGE_KEY_CACHE_DEPOIMENTOS = "seduc_ce_catalogo_cache_depoimentos_v3";
+    // v4 invalida automaticamente caches antigos que continham URLs reescritas do Tally
+    const STORAGE_KEY_CACHE_DEPOIMENTOS = "seduc_ce_catalogo_cache_depoimentos_v4";
     const STORAGE_KEY_CACHE_FAQ = "seduc_ce_catalogo_cache_faq_v3";
     const STORAGE_KEY_CACHE_EXPEDIENTE = "seduc_ce_catalogo_cache_expediente_v3";
     const STORAGE_KEY_CACHE_PARCEIROS = "seduc_ce_catalogo_cache_parceiros_v3";
@@ -843,83 +847,106 @@
       }
     };
 
+    /**
+     * Dicionário base de Projetos SEDUC-CE + Logomarcas/Emblemas + Descrições Institucionais.
+     * Pode ser complementado/sobrescrito dinamicamente pela aba "Projetos" da planilha.
+     */
     const PROJETOS_LOGOS = {
       "Festival Alunos que Inspiram (FAQI)": {
-        sigla: "FAQI", cor: "#7C3AED",
+        sigla: "FAQI",
+        cor: "#7C3AED",
         logoUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/logo_alunos_que_inspiram.png",
         descricao: "Iniciativa da SEDUC-CE que valoriza, fomenta e divulga a produção artística, literária e cultural dos estudantes da rede pública estadual em diversas expressões, como música, dança, teatro, artes visuais, audiovisual e literatura.",
         articulacaoPadrao: "Esta unidade curricular oferece repertório técnico, criativo e espaços de experimentação estética que apoiam a concepção e o amadurecimento de obras autorais para apresentação no Festival Alunos que Inspiram."
       },
       "Festival Alunos que Inspiram": {
-        sigla: "FAI", cor: "#7C3AED",
+        sigla: "FAI",
+        cor: "#7C3AED",
         logoUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/logo_alunos_que_inspiram.png",
         descricao: "Iniciativa da SEDUC-CE que valoriza, fomenta e divulga a produção artística, literária e cultural dos estudantes da rede pública estadual em diversas expressões artísticas e literárias.",
         articulacaoPadrao: "Esta unidade curricular oferece repertório técnico, criativo e espaços de experimentação estética que apoiam a concepção e o amadurecimento de obras autorais para apresentação no Festival Alunos que Inspiram."
       },
       "Programa LEVE (Liderança, Engajamento e Voz Estudantil)": {
-        sigla: "LEVE", cor: "#0D9488", logoUrl: "",
+        sigla: "LEVE",
+        cor: "#0D9488",
+        logoUrl: "",
         descricao: "Programa da SEDUC-CE voltado ao fortalecimento do protagonismo juvenil, da escuta ativa, da participação democrática e do desenvolvimento de lideranças estudantis comprometidas com a transformação da escola e da comunidade.",
         articulacaoPadrao: "Ao estimular a comunicação assertiva, a tomada de decisão coletiva e a resolução colaborativa de problemas, esta oferta potencializa as competências de liderança exercitadas pelos estudantes no Programa LEVE."
       },
       "Grêmio Estudantil": {
-        sigla: "GE", cor: "#B91C1C",
+        sigla: "GE",
+        cor: "#B91C1C",
         logoUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/logo_gremio_estudantil.png",
         descricao: "Instância máxima de representação dos estudantes na escola, assegurada por lei para promover a participação cidadã, a organização coletiva e o diálogo construtivo entre jovens, gestão escolar e comunidade.",
         articulacaoPadrao: "Esta unidade curricular desenvolve práticas de organização social, planejamento participativo e gestão democrática que fortalecem a atuação cotidiana e os projetos dos Grêmios Estudantis."
       },
       "Artista-Presente": {
-        sigla: "AP", cor: "#A21CAF", logoUrl: "",
+        sigla: "AP",
+        cor: "#A21CAF",
+        logoUrl: "",
         descricao: "Ação formativa da SEDUC-CE que aproxima artistas, mestres da cultura e coletivos culturais do cotidiano escolar, promovendo oficinas, vivências criativas e intercâmbio de saberes artísticos com os estudantes.",
         articulacaoPadrao: "O percurso pedagógico desta oferta dialoga diretamente com as vivências do Artista-Presente ao ampliar a fruição estética, o domínio de técnicas expressivas e a valorização da cultura cearense."
       },
       "Jogos Escolares do Ceará (JEC)": {
-        sigla: "JEC", cor: "#D97706", logoUrl: "",
+        sigla: "JEC",
+        cor: "#D97706",
+        logoUrl: "",
         descricao: "Competição esportiva oficial promovida pelo Governo do Estado do Ceará que incentiva a prática desportiva educacional, a integração entre escolas, a saúde integral e os valores de cooperação e respeito.",
         articulacaoPadrao: "Por meio da vivência corporal, do treinamento técnico-tático e do trabalho em equipe, esta oferta prepara os estudantes para participarem com protagonismo e espírito esportivo dos Jogos Escolares do Ceará."
       },
       "Ceará Científico": {
-        sigla: "CC", cor: "#047857",
+        sigla: "CC",
+        cor: "#047857",
         logoUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/logo_ceara_cientifico.png",
         descricao: "Itinerário de iniciação científica da SEDUC-CE que estimula a pesquisa, a investigação criativa e a inovação tecnológica nas escolas públicas, culminando na socialização de projetos estudantis em etapas escolar, regional e estadual.",
         articulacaoPadrao: "Esta oferta favorece o desenvolvimento da curiosidade investigativa, da metodologia científica e da resolução de problemas reais, servindo de laboratório para a construção de projetos de pesquisa no Ceará Científico."
       },
       "Juventude Olímpica do Conhecimento": {
-        sigla: "JOC", cor: "#1D4ED8",
+        sigla: "JOC",
+        cor: "#1D4ED8",
         logoUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/logo_joc.png",
         descricao: "Ação da SEDUC-CE dedicada ao incentivo, preparação e acompanhamento dos estudantes da rede estadual para participação em olimpíadas científicas e torneios do conhecimento em âmbito estadual, nacional e internacional.",
         articulacaoPadrao: "Ao aprofundar o raciocínio lógico, a resolução de desafios complexos e a autonomia nos estudos, esta unidade curricular fortalece a preparação dos jovens para as olimpíadas acadêmicas."
       },
       "Maratona Cearense de Matemática (MCEM)": {
-        sigla: "MCEM", cor: "#6D28D9",
+        sigla: "MCEM",
+        cor: "#6D28D9",
         logoUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/logo_mcem.png",
         descricao: "Competição estadual promovida pela SEDUC-CE que desafia os estudantes a aplicarem o raciocínio lógico-matemático, a criatividade e estratégias colaborativas na resolução de problemas matemáticos.",
         articulacaoPadrao: "Esta oferta amplia o repertório de resolução de problemas, modelagem e pensamento estratégico, preparando os estudantes para os desafios propostos na Maratona Cearense de Matemática."
       },
       "Selo Escola Antirracista": {
-        sigla: "SEA", cor: "#7E22CE",
+        sigla: "SEA",
+        cor: "#7E22CE",
         logoUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/logo_selo_escola_antirracista.png",
         descricao: "Certificação institucional da SEDUC-CE que reconhece e incentiva práticas pedagógicas e de gestão comprometidas com a educação para as relações étnico-raciais, a valorização da história e cultura afro-brasileira e indígena e o enfrentamento ao racismo.",
         articulacaoPadrao: "Ao promover a reflexão crítica, o respeito à diversidade e o protagonismo juvenil na promoção da equidade racial, esta unidade curricular contribui diretamente para as ações do Selo Escola Antirracista."
       },
       "Selo Escola Sustentável": {
-        sigla: "SES", cor: "#166534",
+        sigla: "SES",
+        cor: "#166534",
         logoUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/logo_selo_escola_sustentavel.png",
         descricao: "Reconhecimento concedido pela SEDUC-CE às escolas que integram a educação ambiental ao currículo, à gestão democrática e ao espaço físico, promovendo a sustentabilidade socioambiental e o enfrentamento às mudanças climáticas.",
         articulacaoPadrao: "Esta oferta mobiliza diagnósticos socioambientais, consumo consciente e práticas sustentáveis na escola e no território, fortalecendo o plano de ação do Selo Escola Sustentável."
       },
       "Agente Jovem Ambiental (AJA)": {
-        sigla: "AJA", cor: "#15803D",
+        sigla: "AJA",
+        cor: "#15803D",
         logoUrl: "https://raw.githubusercontent.com/coeti-ce/catalogo/images/logo_aja.png",
         descricao: "Programa do Governo do Estado do Ceará que seleciona e capacita jovens em situação de vulnerabilidade social para atuarem como multiplicadores de ações socioambientais e projetos comunitários de preservação ecológica.",
         articulacaoPadrao: "Os conhecimentos e práticas desenvolvidos nesta unidade curricular apoiam a elaboração de projetos de intervenção ambiental e fortalecem a atuação comunitária dos jovens vinculados ao AJA."
       },
       "C-Jovem": {
-        sigla: "CJ", cor: "#0284C7", logoUrl: "",
+        sigla: "CJ",
+        cor: "#0284C7",
+        logoUrl: "",
         descricao: "Programa do Governo do Estado do Ceará voltado à qualificação tecnológica e profissional de jovens cearenses nas áreas de programação, desenvolvimento de sistemas, ciência de dados e inovação digital.",
         articulacaoPadrao: "Ao estimular o pensamento computacional, a lógica e o uso criativo de tecnologias digitais, esta oferta dialoga com a trilha formativa de inovação e tecnologia do programa C-Jovem."
       },
       "Cresça com o Google": {
-        sigla: "CG", cor: "#0369A1", logoUrl: "",
+        sigla: "CG",
+        cor: "#0369A1",
+        logoUrl: "",
         descricao: "Iniciativa em parceria com a SEDUC-CE que disponibiliza formações e ferramentas digitais gratuitas para desenvolver competências tecnológicas, segurança on-line, produtividade e preparação para o mundo do trabalho.",
         articulacaoPadrao: "Esta unidade curricular integra ferramentas digitais, cidadania na rede e competências para o século XXI, potencializando o aproveitamento das trilhas formativas do Cresça com o Google."
       }
@@ -962,8 +989,133 @@
     };
 
     // =========================================================================
-    // 2. UTILITÁRIOS DE TEXTO, IMAGEM, QR CODE E ARMAZENAMENTO LOCAL
+    // 2. UTILITÁRIOS DE TEXTO, IMAGENS, QR CODE E ARMAZENAMENTO LOCAL
     // =========================================================================
+    function renderBrandLogosInDom() {
+      const headerSeduc = document.getElementById("header-seduc-logo");
+      if (headerSeduc) {
+        if (BRAND_LOGOS.seducBrancoUrl) {
+          headerSeduc.classList.remove("hidden");
+          headerSeduc.innerHTML = `<img src="${escapeHtml(BRAND_LOGOS.seducBrancoUrl)}" alt="Governo do Estado do Ceará - Secretaria da Educação" class="h-10 sm:h-11 w-auto object-contain" onerror="this.parentElement.classList.add('hidden')" />`;
+        } else {
+          headerSeduc.classList.add("hidden");
+          headerSeduc.innerHTML = "";
+        }
+      }
+      const footerCrest = document.getElementById("footer-crest-logo");
+      if (footerCrest) {
+        if (BRAND_LOGOS.brasaoColoridoUrl) {
+          footerCrest.classList.remove("hidden");
+          footerCrest.innerHTML = `<img src="${escapeHtml(BRAND_LOGOS.brasaoColoridoUrl)}" alt="Governo do Estado do Ceará - Secretaria da Educação" class="h-9 sm:h-10 w-auto object-contain" onerror="this.parentElement.classList.add('hidden')" />`;
+        } else {
+          footerCrest.classList.add("hidden");
+          footerCrest.innerHTML = "";
+        }
+      }
+    }
+
+    async function fetchImageAsDataUrl(url) {
+      if (!url) return null;
+      try {
+        const res = await fetch(url, { mode: "cors" });
+        if (res.ok) {
+          const blob = await res.blob();
+          const dataUrl = await new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+          if (dataUrl) return dataUrl;
+        }
+      } catch (_) {}
+      // Fallback via Image + Canvas com crossOrigin="anonymous"
+      return await new Promise(resolve => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth || img.width;
+            canvas.height = img.naturalHeight || img.height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            resolve(canvas.toDataURL("image/png"));
+          } catch (_) {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    /**
+     * Redimensiona e comprime imagens para o PDF via Canvas, preservando proporção real.
+     */
+    async function probeImageAsset(dataUrl, options = {}) {
+      if (!dataUrl) return null;
+      const maxDim = Number(options.maxDim || 900);
+      const format = options.format === "JPEG" ? "JPEG" : "PNG";
+      const quality = typeof options.quality === "number" ? options.quality : 0.88;
+      const bgColor = options.bgColor || null;
+
+      return await new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          const origW = img.naturalWidth || img.width || 1;
+          const origH = img.naturalHeight || img.height || 1;
+          const ratio = origW / origH;
+          const longest = Math.max(origW, origH);
+          const scale = longest > maxDim ? maxDim / longest : 1;
+          const outW = Math.max(1, Math.round(origW * scale));
+          const outH = Math.max(1, Math.round(origH * scale));
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = outW;
+            canvas.height = outH;
+            const ctx = canvas.getContext("2d");
+            if (bgColor) {
+              ctx.fillStyle = bgColor;
+              ctx.fillRect(0, 0, outW, outH);
+            }
+            ctx.drawImage(img, 0, 0, outW, outH);
+            const encoded = format === "JPEG"
+              ? canvas.toDataURL("image/jpeg", quality)
+              : canvas.toDataURL("image/png");
+            resolve({ dataUrl: encoded, format, ratio });
+          } catch (_) {
+            const fallbackFormat = dataUrl.startsWith("data:image/jpeg") || dataUrl.startsWith("data:image/jpg") ? "JPEG" : "PNG";
+            resolve({ dataUrl, format: fallbackFormat, ratio });
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+      });
+    }
+
+    function syncFilterDrawersInitialState() {
+      const isDesktop = window.innerWidth >= 1024;
+      state.projetosExpanded = isDesktop;
+      state.keywordsExpanded = isDesktop;
+      const projBody = document.getElementById("projetos-drawer-body");
+      const projChev = document.getElementById("chevron-projetos");
+      const projBtn = document.getElementById("toggle-projetos-drawer");
+      if (projBody && projChev && projBtn) {
+        projBody.classList.toggle("hidden", !isDesktop);
+        projChev.classList.toggle("rotate-180", isDesktop);
+        projBtn.setAttribute("aria-expanded", String(isDesktop));
+      }
+      const kwBody = document.getElementById("keywords-drawer-body");
+      const kwChev = document.getElementById("chevron-keywords");
+      const kwBtn = document.getElementById("toggle-keywords-drawer");
+      if (kwBody && kwChev && kwBtn) {
+        kwBody.classList.toggle("hidden", !isDesktop);
+        kwChev.classList.toggle("rotate-180", isDesktop);
+        kwBtn.setAttribute("aria-expanded", String(isDesktop));
+      }
+    }
+
     function normalizeText(str) {
       return String(str || "")
         .normalize("NFD")
@@ -979,6 +1131,42 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function hasFasciculo(val) {
+      const s = String(val || "").trim();
+      return /^https?:\/\//i.test(s);
+    }
+
+    function formatCargaHoraria(val) {
+      const s = String(val || "").trim();
+      if (!s) return "40h/a";
+      if (/^\d+$/.test(s)) return `${s}h/a`;
+      return s.replace(/\s*h\/a\b/i, "h/a");
+    }
+
+    function normalizeDriveImageUrl(url) {
+      const s = String(url || "").trim();
+      if (!s) return "";
+      try {
+        const parsed = new URL(s);
+        const host = parsed.hostname.toLowerCase();
+        const isGoogleDrive =
+          host === "drive.google.com" ||
+          host === "docs.google.com" ||
+          host.endsWith(".drive.google.com");
+        // Preserva intactos links externos (ex.: storage.tally.so com ?id=...&accessToken=...&signature=...)
+        if (!isGoogleDrive) return s;
+
+        const pathMatch = parsed.pathname.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        const fileId = (pathMatch && pathMatch[1]) || parsed.searchParams.get("id");
+        if (fileId && /^[a-zA-Z0-9_-]+$/.test(fileId)) {
+          return `https://lh3.googleusercontent.com/d/${fileId}=w800`;
+        }
+      } catch (_) {
+        // Mantém a string original caso não seja URL absoluta válida
+      }
+      return s;
     }
 
     function getAreaTheme(area) {
@@ -1000,25 +1188,13 @@
       return idx !== -1 ? idx : 99;
     }
 
-    function hasFasciculo(val) {
-      return /^https?:\/\//i.test(String(val || "").trim());
-    }
-
-    function formatCargaHoraria(val) {
-      const s = String(val || "").trim();
-      if (!s) return "40h/a";
-      if (/^\d+$/.test(s)) return `${s}h/a`;
-      return s.replace(/\s*h\/a\b/i, "h/a");
-    }
-
-    function normalizeDriveImageUrl(url) {
-      const s = String(url || "").trim();
-      if (!s) return "";
-      const matchId = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (matchId && matchId[1]) {
-        return `https://lh3.googleusercontent.com/d/${matchId[1]}=w800`;
-      }
-      return s;
+    function getInitials(name) {
+      return String(name || "")
+        .split(/[\s\-–\/]+/)
+        .filter(w => w.length > 1 && !["de", "da", "do", "dos", "das", "e", "em"].includes(w.toLowerCase()))
+        .slice(0, 3)
+        .map(w => w[0].toUpperCase())
+        .join("") || "PRC";
     }
 
     function generateQrDataUrl(text, foregroundHex = "#064E3B", size = 180) {
@@ -1032,8 +1208,7 @@
           level: "M"
         });
         return qr.toDataURL("image/png");
-      } catch (e) {
-        console.warn("Falha ao gerar QR Code:", e);
+      } catch (_) {
         return null;
       }
     }
@@ -1056,109 +1231,10 @@
         .filter(Boolean);
     }
 
-    function getInitials(name) {
-      return String(name || "")
-        .split(/[\s\-–/]+/)
-        .filter(w => w.length > 1 && !["de", "da", "do", "dos", "das", "e", "em"].includes(w.toLowerCase()))
-        .slice(0, 3)
-        .map(w => w[0].toUpperCase())
-        .join("") || "PRC";
-    }
-
-    function renderBrandLogosInDom() {
-      const headerSeduc = document.getElementById("header-seduc-logo");
-      if (headerSeduc) {
-        headerSeduc.innerHTML = `<img src="${escapeHtml(BRAND_LOGOS.seducBrancoUrl)}" alt="Governo do Estado do Ceará - Secretaria da Educação" class="h-10 sm:h-11 w-auto object-contain" onerror="this.parentElement.classList.add('hidden')" />`;
-      }
-      const footerCrest = document.getElementById("footer-crest-logo");
-      if (footerCrest) {
-        footerCrest.innerHTML = `<img src="${escapeHtml(BRAND_LOGOS.brasaoColoridoUrl)}" alt="Governo do Estado do Ceará - Secretaria da Educação" class="h-9 sm:h-10 w-auto object-contain" onerror="this.parentElement.classList.add('hidden')" />`;
-      }
-    }
-
-    async function fetchImageAsDataUrl(url) {
-      if (!url) return null;
-      try {
-        const res = await fetch(url, { mode: "cors" });
-        if (res.ok) {
-          const blob = await res.blob();
-          const dataUrl = await new Promise(resolve => {
-            const reader = new FileReader();
-            reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : null);
-            reader.onerror = () => resolve(null);
-            reader.readAsDataURL(blob);
-          });
-          if (dataUrl) return dataUrl;
-        }
-      } catch (_) {}
-      return await new Promise(resolve => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => {
-          try {
-            const canvas = document.createElement("canvas");
-            canvas.width = img.naturalWidth || img.width;
-            canvas.height = img.naturalHeight || img.height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0);
-            resolve(canvas.toDataURL("image/png"));
-          } catch (_) {
-            resolve(null);
-          }
-        };
-        img.onerror = () => resolve(null);
-        img.src = url;
-      });
-    }
-
-    async function probeImageAsset(dataUrl) {
-      if (!dataUrl) return null;
-      const dims = await new Promise(resolve => {
-        const probe = new Image();
-        probe.onload = () => resolve({ w: probe.naturalWidth || 1, h: probe.naturalHeight || 1 });
-        probe.onerror = () => resolve(null);
-        probe.src = dataUrl;
-      });
-      if (!dims) return null;
-      const format = dataUrl.startsWith("data:image/jpeg") || dataUrl.startsWith("data:image/jpg") ? "JPEG" : "PNG";
-      return { dataUrl, format, ratio: dims.w / dims.h };
-    }
-
-    // Recolore pixels visíveis de um PNG transparente (ex.: logo branca -> #F04E23)
-    async function tintImageDataUrl(dataUrl, hexColor) {
-      if (!dataUrl || !hexColor) return null;
-      try {
-        return await new Promise(resolve => {
-          const img = new Image();
-          img.onload = () => {
-            try {
-              const canvas = document.createElement("canvas");
-              canvas.width = img.naturalWidth || img.width;
-              canvas.height = img.naturalHeight || img.height;
-              const ctx = canvas.getContext("2d");
-              ctx.drawImage(img, 0, 0);
-              ctx.globalCompositeOperation = "source-in";
-              ctx.fillStyle = hexColor;
-              ctx.fillRect(0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL("image/png"));
-            } catch (_) {
-              resolve(null);
-            }
-          };
-          img.onerror = () => resolve(null);
-          img.src = dataUrl;
-        });
-      } catch (_) {
-        return null;
-      }
-    }
-
     function saveSelectionToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY_SELECTION, JSON.stringify([...state.selectedCodes]));
-      } catch (e) {
-        console.warn("Não foi possível salvar seleção:", e);
-      }
+      } catch (_) {}
     }
 
     function loadSelectionFromStorage() {
@@ -1204,28 +1280,6 @@
         toast.style.opacity = "0";
         setTimeout(() => toast.remove(), 300);
       }, 3200);
-    }
-
-    function syncFilterDrawersInitialState() {
-      const isDesktop = window.innerWidth >= 1024;
-      state.projetosExpanded = isDesktop;
-      state.keywordsExpanded = isDesktop;
-      const projBody = document.getElementById("projetos-drawer-body");
-      const projChev = document.getElementById("chevron-projetos");
-      const projBtn = document.getElementById("toggle-projetos-drawer");
-      if (projBody && projChev && projBtn) {
-        projBody.classList.toggle("hidden", !isDesktop);
-        projChev.classList.toggle("rotate-180", isDesktop);
-        projBtn.setAttribute("aria-expanded", String(isDesktop));
-      }
-      const kwBody = document.getElementById("keywords-drawer-body");
-      const kwChev = document.getElementById("chevron-keywords");
-      const kwBtn = document.getElementById("toggle-keywords-drawer");
-      if (kwBody && kwChev && kwBtn) {
-        kwBody.classList.toggle("hidden", !isDesktop);
-        kwChev.classList.toggle("rotate-180", isDesktop);
-        kwBtn.setAttribute("aria-expanded", String(isDesktop));
-      }
     }
 
     // =========================================================================
@@ -1274,9 +1328,13 @@
     function gvizTableToRows(table) {
       if (!table || !Array.isArray(table.rows)) return [];
       const cols = Array.isArray(table.cols) ? table.cols : [];
-      const hasColLabels = cols.some(c => c && c.label && String(c.label).trim() !== "");
+      // Ignora rótulos genéricos de coluna ("A", "B", "C"...) para promover table.rows[0] como cabeçalho
+      const hasRealColLabels = cols.some(c => {
+        const lbl = c && c.label ? String(c.label).trim() : "";
+        return lbl !== "" && !/^[A-Z]{1,3}$/.test(lbl);
+      });
       const rows = [];
-      if (hasColLabels) {
+      if (hasRealColLabels) {
         rows.push(cols.map(c => (c && c.label ? String(c.label).trim() : "")));
       }
       for (const r of table.rows) {
@@ -1296,56 +1354,50 @@
       return rows;
     }
 
-    // Busca exata primeiro, depois parcial com exclusão explícita (evita "Ações" casar com "Observações")
-    function findHeaderCol(headers, candidates, fallbackIdx = -1, excludeSubstrings = []) {
-      const normExcludes = excludeSubstrings.map(normalizeText);
-      for (const cand of candidates) {
-        const nc = normalizeText(cand);
-        const exactIdx = headers.findIndex(h => h === nc);
-        if (exactIdx !== -1) return exactIdx;
-      }
-      for (const cand of candidates) {
-        const nc = normalizeText(cand);
-        const partialIdx = headers.findIndex(
-          h => h.includes(nc) && !normExcludes.some(ex => h.includes(ex))
-        );
-        if (partialIdx !== -1) return partialIdx;
-      }
-      return fallbackIdx;
-    }
-
     function mapCatalogRowsToObjects(rows) {
       if (!rows || rows.length < 2) return [];
       const headers = rows[0].map(h => normalizeText(h));
-      const idxArea = findHeaderCol(headers, ["area", "eixo"], 0);
-      const idxCod = findHeaderCol(headers, ["codigo"], 1);
-      const idxTit = findHeaderCol(headers, ["unidade curricular eletiva", "titulo", "nome", "unidade"], 2);
-      const idxCh = findHeaderCol(headers, ["carga horaria (h/a)", "carga horaria", "carga", "c.h"], 3);
-      const idxObjGeral = findHeaderCol(headers, ["objetivo geral"], 4);
-      const idxObjEsp = findHeaderCol(headers, ["objetivos especificos"], 5);
-      const idxJust = findHeaderCol(headers, ["justificativa"], 6);
-      const idxObjCon = findHeaderCol(headers, ["objetos do conhecimento"], 7);
-      const idxComp = findHeaderCol(headers, ["competencia"], 8);
-      const idxHab = findHeaderCol(headers, ["habilidades", "habilidade"], 9);
-      const idxRec = findHeaderCol(headers, ["recursos didaticos", "recurso"], 10);
-      const idxAval = findHeaderCol(headers, ["avaliacao"], 11);
-      const idxCulm = findHeaderCol(headers, ["sugestao produto final / culminancia", "culminancia", "produto final"], 12);
-      const idxObs = findHeaderCol(headers, ["observacoes", "observac"], 13);
-      const idxRef = findHeaderCol(headers, ["referencias", "referencia"], 14);
-      const idxFasc = findHeaderCol(headers, ["fasciculo disponivel", "fasciculo"], 15);
-      const idxKw = findHeaderCol(headers, ["palavras-chaves", "palavras-chave", "palavra", "tag"], 16);
-      // Nunca usa "ações" para evitar vazar a coluna "Observações"
-      const idxProj = findHeaderCol(headers, ["projetos", "projeto", "projetos seduc"], 17, ["observac", "articulac"]);
-      const idxMod = findHeaderCol(headers, ["modalidade"], 18);
-      const idxArtProj = findHeaderCol(headers, ["articulacao_projetos", "articulacao projetos"], 19);
+      const findCol = (exactList, partialList = [], fallbackIdx = -1) => {
+        const exact = headers.findIndex(h => exactList.includes(h));
+        if (exact !== -1) return exact;
+        if (partialList.length > 0) {
+          const partial = headers.findIndex(h => partialList.some(k => h.includes(k)));
+          if (partial !== -1) return partial;
+        }
+        return fallbackIdx;
+      };
+
+      // Mapeamento fiel aos títulos da aba "Catálogo_Eletivas" (evita que "Observações" vaze em "Projetos")
+      const idxArea = findCol(["area", "area do conhecimento", "eixo"], ["area", "eixo"], 0);
+      const idxCod = findCol(["codigo", "cod"], ["codigo"], 1);
+      const idxTit = findCol(["unidade curricular eletiva", "titulo", "nome"], ["unidade curricular", "titulo", "nome"], 2);
+      const idxCh = findCol(["carga horaria (h/a)", "carga horaria", "ch"], ["carga horaria", "horaria"], 3);
+      const idxObjGeral = findCol(["objetivo geral"], ["objetivo geral"], 4);
+      const idxObjEsp = findCol(["objetivos especificos"], ["objetivos especificos", "objetivo especifico"], 5);
+      const idxJust = findCol(["justificativa"], ["justificativa"], 6);
+      const idxObjCon = findCol(["objetos do conhecimento"], ["objetos do conhecimento"], 7);
+      const idxComp = findCol(["competencia", "competencias"], ["competencia"], 8);
+      const idxHab = findCol(["habilidades", "habilidade"], ["habilidade"], 9);
+      const idxRec = findCol(["recursos didaticos", "recursos"], ["recurso"], 10);
+      const idxAval = findCol(["avaliacao"], ["avaliacao"], 11);
+      const idxCulm = findCol(["sugestao produto final / culminancia", "culminancia", "produto final"], ["culminancia", "produto final"], 12);
+      const idxObs = findCol(["observacoes", "observacao"], ["observac"], 13);
+      const idxRef = findCol(["referencias", "referencia"], ["referencia"], 14);
+      const idxFasc = findCol(["fasciculo disponivel", "fasciculo"], ["fasciculo"], 15);
+      const idxKw = findCol(["palavras-chaves", "palavras-chave", "palavras chave", "tags"], ["palavra", "chave", "tag"], 16);
+      const idxProj = headers.findIndex(
+        h => h === "projetos" || h === "projeto" || h === "projetos seduc" || h === "projetos seduc-ce" || (h.includes("projeto") && !h.includes("articulac"))
+      );
+      const idxMod = findCol(["modalidade", "tipo"], ["modalidade"], -1);
+      const idxArtProj = headers.findIndex(h => h.includes("articulac") && h.includes("projeto"));
 
       const items = [];
       for (let i = 1; i < rows.length; i++) {
         const r = rows[i];
-        const codigo = String(r[idxCod] || "").trim();
-        const titulo = String(r[idxTit] || "").trim();
+        const codigo = idxCod >= 0 ? String(r[idxCod] || "").trim() : "";
+        const titulo = idxTit >= 0 ? String(r[idxTit] || "").trim() : "";
         if (!codigo && !titulo) continue;
-        const area = String(r[idxArea] || "").trim();
+        const area = idxArea >= 0 ? String(r[idxArea] || "").trim() : "";
         let modalidade = idxMod >= 0 ? String(r[idxMod] || "").trim() : "";
         if (!modalidade) {
           modalidade =
@@ -1358,21 +1410,21 @@
           codigo,
           titulo,
           area,
-          carga_horaria: String(r[idxCh] || "40 H/A").trim(),
-          objetivo_geral: String(r[idxObjGeral] || "").trim(),
-          objetivos_especificos: String(r[idxObjEsp] || "").trim(),
-          justificativa: String(r[idxJust] || "").trim(),
-          objetos_conhecimento: String(r[idxObjCon] || "").trim(),
-          competencia: String(r[idxComp] || "").trim(),
-          habilidades: String(r[idxHab] || "").trim(),
-          recursos: String(r[idxRec] || "").trim(),
-          avaliacao: String(r[idxAval] || "").trim(),
-          culminancia: String(r[idxCulm] || "").trim(),
-          referencias: String(r[idxRef] || "").trim(),
-          fasciculo: String(r[idxFasc] || "").trim(),
-          observacoes: String(r[idxObs] || "").trim(),
-          projetos: idxProj >= 0 ? String(r[idxProj] || "").trim() : "",
+          carga_horaria: idxCh >= 0 ? String(r[idxCh] || "40 H/A").trim() : "40 H/A",
+          objetivo_geral: idxObjGeral >= 0 ? String(r[idxObjGeral] || "").trim() : "",
+          objetivos_especificos: idxObjEsp >= 0 ? String(r[idxObjEsp] || "").trim() : "",
+          justificativa: idxJust >= 0 ? String(r[idxJust] || "").trim() : "",
+          objetos_conhecimento: idxObjCon >= 0 ? String(r[idxObjCon] || "").trim() : "",
+          competencia: idxComp >= 0 ? String(r[idxComp] || "").trim() : "",
+          habilidades: idxHab >= 0 ? String(r[idxHab] || "").trim() : "",
+          recursos: idxRec >= 0 ? String(r[idxRec] || "").trim() : "",
+          avaliacao: idxAval >= 0 ? String(r[idxAval] || "").trim() : "",
+          culminancia: idxCulm >= 0 ? String(r[idxCulm] || "").trim() : "",
+          observacoes: idxObs >= 0 ? String(r[idxObs] || "").trim() : "",
+          referencias: idxRef >= 0 ? String(r[idxRef] || "").trim() : "",
+          fasciculo: idxFasc >= 0 ? String(r[idxFasc] || "").trim() : "",
           palavras_chaves: idxKw >= 0 ? String(r[idxKw] || "").trim() : "",
+          projetos: idxProj >= 0 ? String(r[idxProj] || "").trim() : "",
           articulacao_projetos: idxArtProj >= 0 ? String(r[idxArtProj] || "").trim() : ""
         });
       }
@@ -1382,12 +1434,17 @@
     function applyLogosSheetRows(rows) {
       if (!rows || rows.length < 2) return;
       const headers = rows[0].map(h => normalizeText(h));
-      const idxNome = findHeaderCol(headers, ["nome do projeto", "nome", "projeto"], 0);
-      const idxLogo = findHeaderCol(headers, ["url do logo", "logo", "url", "imagem"], -1);
-      const idxDesc = findHeaderCol(headers, ["descricao_projeto", "descricao", "sobre", "o que e"], -1);
-      const idxArt = findHeaderCol(headers, ["articulacao_padrao", "articulac", "padrao"], -1);
-      const idxSigla = findHeaderCol(headers, ["sigla"], -1);
-      const idxCor = findHeaderCol(headers, ["cor"], -1);
+      const findCol = (keywords, fallbackIdx = -1) => {
+        const found = headers.findIndex(h => keywords.some(k => h.includes(k)));
+        return found !== -1 ? found : fallbackIdx;
+      };
+      // Aba "Projetos": Nome do Projeto | Total de Ofertas Vinculadas | URL do Logo | Descricao_Projeto | Articulacao_Padrao
+      const idxNome = findCol(["nome do projeto", "nome", "projeto"], 0);
+      const idxLogo = findCol(["url do logo", "logo", "imagem"], 2);
+      const idxDesc = findCol(["descricao_projeto", "descricao", "sobre", "o que e"], 3);
+      const idxArt = findCol(["articulacao_padrao", "articulac", "padrao"], 4);
+      const idxSigla = findCol(["sigla"], -1);
+      const idxCor = findCol(["cor"], -1);
 
       for (let i = 1; i < rows.length; i++) {
         const r = rows[i];
@@ -1399,6 +1456,7 @@
         let descricao = idxDesc !== -1 ? String(r[idxDesc] || "").trim() : "";
         let articulacaoPadrao = idxArt !== -1 ? String(r[idxArt] || "").trim() : "";
 
+        // Compatibilidade com layout legado (Nome | Sigla | Cor | Logo_URL)
         if (!logoUrl && r[3] && /^https?:\/\//i.test(String(r[3]).trim())) {
           logoUrl = String(r[3]).trim();
           if (!sigla && r[1] && !/^\d+$/.test(String(r[1]).trim())) sigla = String(r[1]).trim();
@@ -1475,19 +1533,24 @@
     function mapDepoimentosRows(rows) {
       if (!rows || rows.length < 2) return [];
       const headers = rows[0].map(h => normalizeText(h));
-      const idxEletiva = findHeaderCol(headers, ["eletiva", "clube", "codigo"], 3);
-      const idxAutor = findHeaderCol(headers, ["nome completo", "autor", "professor", "estudante", "nome"], 4);
-      const idxPerfil = findHeaderCol(headers, ["perfil", "funcao", "cargo", "papel"], 6);
-      const idxEscola = findHeaderCol(headers, ["escola", "eemti"], 7);
-      const idxCrede = findHeaderCol(headers, ["regional (crede/sefor)", "regional", "crede", "sefor"], 8);
+      const findCol = (keywords, fallbackIdx = -1) => {
+        const found = headers.findIndex(h => keywords.some(k => h.includes(k)));
+        return found !== -1 ? found : fallbackIdx;
+      };
+      // Aba "Relato de Experiências" (nativa do Tally)
+      const idxEletiva = findCol(["eletiva", "clube", "codigo"], 3);
+      const idxAutor = findCol(["nome completo", "autor", "professor", "estudante", "nome"], 4);
+      const idxPerfil = findCol(["perfil", "funcao", "cargo", "papel"], 6);
+      const idxEscola = findCol(["escola", "eemti"], 7);
+      const idxCrede = findCol(["regional", "crede", "sefor"], 8);
       let idxTexto = headers.findIndex(
         (h, idx) =>
           idx !== idxEletiva &&
           ["depoimento", "relato", "vivencia", "culminancia", "experiencia", "texto"].some(k => h.includes(k))
       );
       if (idxTexto === -1) idxTexto = 9;
-      const idxFotos = findHeaderCol(headers, ["registros fotograficos (opcional)", "registros fotograficos", "foto", "imagem"], 10);
-      const idxStatus = findHeaderCol(headers, ["status", "moderacao", "aprov"], 13);
+      const idxFotos = findCol(["registros fotograficos", "foto", "imagem", "registro", "link"], 10);
+      const idxStatus = findCol(["status", "moderacao", "aprov"], 13);
 
       const list = [];
       for (let i = 1; i < rows.length; i++) {
@@ -1497,13 +1560,16 @@
         const status = normalizeText(r[idxStatus] || "");
         if (!eletivaRef || !texto) continue;
         if (!status.startsWith("aprov")) continue;
+
         const codeMatch = eletivaRef.match(/^([A-Z]{2,5}\d{2,4})\b/i);
         const codigo = codeMatch ? codeMatch[1].toUpperCase() : "";
-        const rawPhotos = String(r[idxFotos] || "")
-          .split(/[\n,;|\s]+/)
-          .map(u => u.trim())
-          .filter(u => /^https?:\/\//i.test(u))
+        // Extrai URLs diretamente (preserva vírgulas dentro de nomes de arquivo e trata separadores)
+        const rawPhotos = (String(r[idxFotos] || "").match(/https?:\/\/[^\s;|"'<>]+/gi) || [])
+          .flatMap(token => token.split(/,(?=https?:\/\/)/i))
+          .map(u => u.replace(/[,;]+$/, "").trim())
+          .filter(Boolean)
           .map(normalizeDriveImageUrl);
+
         list.push({
           codigo,
           eletivaRef,
@@ -1521,9 +1587,13 @@
     function mapFaqRows(rows) {
       if (!rows || rows.length < 2) return [];
       const headers = rows[0].map(h => normalizeText(h));
-      const idxPerg = findHeaderCol(headers, ["pergunta", "duvida", "questao"], 0);
-      const idxResp = findHeaderCol(headers, ["resposta", "explicacao"], 1);
-      const idxStatus = findHeaderCol(headers, ["status", "ativo"], 2);
+      const findCol = (keywords, fallbackIdx = -1) => {
+        const found = headers.findIndex(h => keywords.some(k => h.includes(k)));
+        return found !== -1 ? found : fallbackIdx;
+      };
+      const idxPerg = findCol(["pergunta", "duvida", "questao"], 0);
+      const idxResp = findCol(["resposta", "explicacao"], 1);
+      const idxStatus = findCol(["status", "ativo"], 2);
       const out = [];
       for (let i = 1; i < rows.length; i++) {
         const r = rows[i];
@@ -1540,16 +1610,15 @@
     function parseFlexibleBrDate(raw, endOfDay = false) {
       const s = String(raw || "").trim();
       if (!s) return null;
-      // Suporta formato Date(YYYY,M,D) retornado pelo Google Sheets gviz (mês 0-indexado)
-      const gvizDateMatch = s.match(/^Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})/i);
-      if (gvizDateMatch) {
-        const year = Number(gvizDateMatch[1]);
-        const month = Number(gvizDateMatch[2]);
-        const day = Number(gvizDateMatch[3]);
-        const d = endOfDay
+      // Formato Date(YYYY,MM,DD) retornado pelo Google Visualization (mês 0-indexado)
+      const gvizMatch = s.match(/^Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})(?:,\s*\d+,\s*\d+,\s*\d+)?\)$/i);
+      if (gvizMatch) {
+        const year = Number(gvizMatch[1]);
+        const month = Number(gvizMatch[2]);
+        const day = Number(gvizMatch[3]);
+        return endOfDay
           ? new Date(year, month, day, 23, 59, 59, 999)
           : new Date(year, month, day, 0, 0, 0, 0);
-        return Number.isNaN(d.getTime()) ? null : d;
       }
       // Formato DD/MM/YYYY ou DD-MM-YYYY
       const brMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
@@ -1578,54 +1647,58 @@
       return Number.isNaN(parsed.getTime()) ? null : parsed;
     }
 
-    // Suporta ***negrito+itálico***, **negrito**, *itálico*, _itálico_, [texto](url) e URLs puras
     function formatAvisoMessageHtml(rawMsg) {
       const text = String(rawMsg || "").trim();
       if (!text) return "";
-      const formatInlineMd = chunk => {
-        let html = escapeHtml(chunk);
-        html = html.replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>");
-        html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-        html = html.replace(/\*(.+?)\*/g, "<em>$1</em>");
-        html = html.replace(/(^|[\s(])_([^_]+)_(?=[\s).,!?:;]|$)/g, "$1<em>$2</em>");
-        return html;
-      };
-      const tokenRegex = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"']+)/gi;
-      let result = "";
-      let lastIndex = 0;
-      let match;
-      while ((match = tokenRegex.exec(text)) !== null) {
-        if (match.index > lastIndex) result += formatInlineMd(text.slice(lastIndex, match.index));
-        const label = match[1] || match[3];
-        const href = match[2] || match[3];
-        result += `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-emerald-950 hover:text-emerald-800">${formatInlineMd(label)} ↗</a>`;
-        lastIndex = tokenRegex.lastIndex;
-      }
-      if (lastIndex < text.length) result += formatInlineMd(text.slice(lastIndex));
-      return result;
+      const links = [];
+      // Isola links Markdown [texto](url) e URLs diretas antes de aplicar negrito/itálico
+      const withPlaceholders = text.replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"']+)/gi,
+        (_, mdLabel, mdUrl, rawUrl) => {
+          const href = mdUrl || rawUrl;
+          const label = mdLabel || rawUrl;
+          const token = `%%LINK_${links.length}%%`;
+          links.push(
+            `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-emerald-950 hover:text-emerald-800">${escapeHtml(label)} ↗</a>`
+          );
+          return token;
+        }
+      );
+      let formatted = escapeHtml(withPlaceholders);
+      formatted = formatted.replace(/\*\*\*([^*\n]+)\*\*\*/g, "<strong><em>$1</em></strong>");
+      formatted = formatted.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+      formatted = formatted.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+      formatted = formatted.replace(/(^|[\s(])_([^_\n]+)_(?=[\s.,!?;:)]|$)/g, "$1<em>$2</em>");
+      return formatted.replace(/%%LINK_(\d+)%%/g, (_, idx) => links[Number(idx)] || "");
     }
 
     function mapAvisosRows(rows) {
       if (!rows || rows.length < 2) return [];
       const headers = rows[0].map(h => normalizeText(h));
-      const idxEtiqueta = findHeaderCol(headers, ["etiqueta", "badge", "selo"], -1);
-      const idxMsg = findHeaderCol(headers, ["mensagem", "aviso", "texto", "comunicado"], 1);
-      const idxStatus = findHeaderCol(headers, ["status", "ativo", "situacao"], 2);
-      const idxInicio = findHeaderCol(headers, ["data_inicio", "inicio", "de"], 3);
-      const idxFim = findHeaderCol(headers, ["data_fim", "fim", "termino", "ate"], 4);
+      const findCol = (keywords, fallbackIdx = -1) => {
+        const found = headers.findIndex(h => keywords.some(k => h.includes(k)));
+        return found !== -1 ? found : fallbackIdx;
+      };
+      // Aba "Avisos": Etiqueta | Mensagem | Status | Data_Inicio | Data_Fim
+      const idxEtiqueta = findCol(["etiqueta", "badge", "rotulo", "tag"], -1);
+      const idxMsg = findCol(["mensagem", "aviso", "texto", "comunicado"], 1);
+      const idxStatus = findCol(["status", "ativo", "situacao"], 2);
+      const idxInicio = findCol(["data_inicio", "inicio"], 3);
+      const idxFim = findCol(["data_fim", "fim", "termino"], 4);
+
       const now = new Date();
       const out = [];
       for (let i = 1; i < rows.length; i++) {
         const r = rows[i];
-        const mensagem = String(r[idxMsg] || "").trim();
+        const mensagem = idxMsg >= 0 ? String(r[idxMsg] || "").trim() : "";
         if (!mensagem) continue;
-        const status = normalizeText(r[idxStatus] || "");
+        const status = idxStatus >= 0 ? normalizeText(r[idxStatus] || "") : "ativo";
         if (!status.startsWith("ativ") && status !== "sim" && status !== "publicado") continue;
-        const dataInicio = parseFlexibleBrDate(r[idxInicio], false);
-        const dataFim = parseFlexibleBrDate(r[idxFim], true);
+        const dataInicio = idxInicio >= 0 ? parseFlexibleBrDate(r[idxInicio], false) : null;
+        const dataFim = idxFim >= 0 ? parseFlexibleBrDate(r[idxFim], true) : null;
         if (dataInicio && now < dataInicio) continue;
         if (dataFim && now > dataFim) continue;
-        const etiqueta = idxEtiqueta !== -1 ? String(r[idxEtiqueta] || "").trim() : "";
+        const etiqueta = idxEtiqueta >= 0 ? String(r[idxEtiqueta] || "").trim() : "";
         out.push({ etiqueta: etiqueta || "Aviso", mensagem });
       }
       return out;
@@ -1634,9 +1707,13 @@
     function mapExpedienteRows(rows) {
       if (!rows || rows.length < 2) return [];
       const headers = rows[0].map(h => normalizeText(h));
-      const idxGrupo = findHeaderCol(headers, ["grupo", "categoria", "bloco", "setor"], 0);
-      const idxNome = findHeaderCol(headers, ["nome", "servidor", "integrante"], 1);
-      const idxCargo = findHeaderCol(headers, ["cargo", "funcao", "atribuicao"], 2);
+      const findCol = (keywords, fallbackIdx = -1) => {
+        const found = headers.findIndex(h => keywords.some(k => h.includes(k)));
+        return found !== -1 ? found : fallbackIdx;
+      };
+      const idxGrupo = findCol(["grupo", "categoria", "bloco", "setor"], 0);
+      const idxNome = findCol(["nome", "servidor", "integrante"], 1);
+      const idxCargo = findCol(["cargo", "funcao", "atribuicao"], 2);
       const out = [];
       for (let i = 1; i < rows.length; i++) {
         const r = rows[i];
@@ -1654,30 +1731,36 @@
     function mapParceirosRows(rows) {
       if (!rows || rows.length < 2) return [];
       const headers = rows[0].map(h => normalizeText(h));
-      const idxCod = findHeaderCol(headers, ["codigo"], -1);
-      const idxEletiva = findHeaderCol(headers, ["eletiva", "titulo", "componente"], 0);
-      const idxParceiro = findHeaderCol(headers, ["parceiro", "instituicao", "entidade"], 1);
-      const idxLogo = findHeaderCol(headers, ["logo_url", "logo", "imagem"], 2);
-      const idxSite = findHeaderCol(headers, ["site_parceiro", "site", "portal"], 3);
-      const idxInscUrl = findHeaderCol(headers, ["link_inscricao", "link", "formulario"], 4);
-      const idxStatus = findHeaderCol(headers, ["status_inscricao", "status", "inscricao", "adesao"], 5);
-      const idxSobre = findHeaderCol(headers, ["sobre_parceiro", "sobre", "descricao", "resumo"], 6);
+      const findCol = (keywords, fallbackIdx = -1) => {
+        const found = headers.findIndex(h => keywords.some(k => h.includes(k)));
+        return found !== -1 ? found : fallbackIdx;
+      };
+      // Aba "Parceiros": Eletiva | Parceiro | Logo_URL | Site_Parceiro | Link_Inscricao | Status_Inscricao | Sobre_Parceiro
+      const idxCod = findCol(["codigo", "cod"], -1);
+      const idxEletiva = findCol(["eletiva", "titulo", "componente", "nome"], 0);
+      const idxParceiro = findCol(["parceiro", "instituicao", "entidade"], 1);
+      const idxLogo = findCol(["logo_url", "logo", "imagem"], 2);
+      const idxSite = findCol(["site_parceiro", "site", "portal"], 3);
+      const idxInscUrl = findCol(["link_inscricao", "link", "formulario"], 4);
+      const idxStatus = findCol(["status_inscricao", "status", "inscricao", "adesao"], 5);
+      const idxSobre = findCol(["sobre_parceiro", "sobre", "descricao", "resumo"], 6);
+
       const out = [];
       for (let i = 1; i < rows.length; i++) {
         const r = rows[i];
-        const codigo = idxCod !== -1 ? String(r[idxCod] || "").trim().toUpperCase() : "";
-        const eletiva = String(r[idxEletiva] || "").trim();
-        const parceiro = String(r[idxParceiro] || "").trim();
+        const codigo = idxCod >= 0 ? String(r[idxCod] || "").trim().toUpperCase() : "";
+        const eletiva = idxEletiva >= 0 ? String(r[idxEletiva] || "").trim() : "";
+        const parceiro = idxParceiro >= 0 ? String(r[idxParceiro] || "").trim() : "";
         if (!codigo && !eletiva && !parceiro) continue;
         out.push({
           codigo,
           eletiva,
           parceiro,
-          sobreParceiro: idxSobre !== -1 ? String(r[idxSobre] || "").trim() : "",
-          logoUrl: idxLogo !== -1 ? String(r[idxLogo] || "").trim() : "",
-          siteUrl: idxSite !== -1 ? String(r[idxSite] || "").trim() : "",
-          statusInscricao: idxStatus !== -1 ? String(r[idxStatus] || "").trim() : "",
-          inscricaoUrl: idxInscUrl !== -1 ? String(r[idxInscUrl] || "").trim() : ""
+          sobreParceiro: idxSobre >= 0 ? String(r[idxSobre] || "").trim() : "",
+          logoUrl: idxLogo >= 0 ? String(r[idxLogo] || "").trim() : "",
+          siteUrl: idxSite >= 0 ? String(r[idxSite] || "").trim() : "",
+          statusInscricao: idxStatus >= 0 ? String(r[idxStatus] || "").trim() : "",
+          inscricaoUrl: idxInscUrl >= 0 ? String(r[idxInscUrl] || "").trim() : ""
         });
       }
       return out;
@@ -1690,18 +1773,19 @@
       const controlsEl = document.getElementById("avisos-ticker-controls");
       const counterEl = document.getElementById("avisos-ticker-counter");
       if (!bar || !textEl) return;
-
       if (state.avisoTimerId) {
         clearInterval(state.avisoTimerId);
         state.avisoTimerId = null;
       }
-
-      const list = Array.isArray(state.avisos) ? state.avisos : [];
-      if (list.length === 0 || sessionStorage.getItem(STORAGE_KEY_AVISOS_CLOSED) === "1") {
+      if (sessionStorage.getItem(STORAGE_KEY_AVISOS_CLOSED) === "1") {
         bar.classList.add("hidden");
         return;
       }
-
+      const list = Array.isArray(state.avisos) ? state.avisos : [];
+      if (list.length === 0) {
+        bar.classList.add("hidden");
+        return;
+      }
       bar.classList.remove("hidden");
       const updateSlide = () => {
         const total = state.avisos.length;
@@ -1712,7 +1796,6 @@
         textEl.innerHTML = formatAvisoMessageHtml(current.mensagem);
         if (counterEl) counterEl.textContent = `${state.avisoIndex + 1}/${total}`;
       };
-
       if (controlsEl) {
         if (list.length > 1) {
           controlsEl.classList.remove("hidden");
@@ -1722,7 +1805,6 @@
           controlsEl.classList.remove("flex");
         }
       }
-
       updateSlide();
       if (list.length > 1) {
         state.avisoTimerId = setInterval(() => {
@@ -1740,13 +1822,10 @@
       return (
         state.parceiros.find(p => {
           if (p.codigo && code && p.codigo === code) return true;
+          const refCodeMatch = String(p.eletiva || "").match(/^([A-Z]{2,5}\d{2,4})\b/i);
+          if (refCodeMatch && code && refCodeMatch[1].toUpperCase() === code) return true;
           const normRef = normalizeText(p.eletiva);
-          if (!normTitle || !normRef) return false;
-          // Evita que "Jovem Empreendedor I" dê match em "Jovem Empreendedor II"
-          if (normRef === normTitle) return true;
-          const codePrefixMatch = normRef.match(/^([a-z]{2,5}\d{2,4})\b/);
-          if (codePrefixMatch && codePrefixMatch[1].toUpperCase() === code) return true;
-          return false;
+          return Boolean(normTitle && normRef && normRef === normTitle);
         }) || null
       );
     }
@@ -1766,23 +1845,11 @@
       return false;
     }
 
-    function getDepoimentosForItem(item) {
-      if (!item || !Array.isArray(state.depoimentos)) return [];
-      const code = String(item.codigo || "").toUpperCase();
-      const normTitle = normalizeText(item.titulo);
-      return state.depoimentos.filter(d => {
-        if (d.codigo && code && d.codigo === code) return true;
-        const normRef = normalizeText(d.eletivaRef);
-        return normTitle && normRef.includes(normTitle);
-      });
-    }
-
     async function fetchOfficialSheetData(forceRefresh = false) {
       const footerEl = document.getElementById("footer-sync-info");
       state.isLoading = true;
       state.loadError = null;
       if (footerEl) footerEl.textContent = "Sincronizando com a planilha oficial...";
-
       if (!forceRefresh) {
         try {
           const cachedItems = JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE_ITEMS) || "null");
@@ -1792,10 +1859,11 @@
           const cachedExp = JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE_EXPEDIENTE) || "null");
           const cachedParc = JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE_PARCEIROS) || "null");
           const cachedAvisos = JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE_AVISOS) || "null");
-          if (Array.isArray(cachedItems) && cachedItems.length > 0) {
+          // Exige cachedDeps válido para forçar nova busca quando a chave de depoimentos muda (ex.: v3 -> v4)
+          if (Array.isArray(cachedItems) && cachedItems.length > 0 && Array.isArray(cachedDeps)) {
             state.items = cachedItems;
             if (Array.isArray(cachedLogos)) applyLogosSheetRows(cachedLogos);
-            if (Array.isArray(cachedDeps)) state.depoimentos = cachedDeps;
+            state.depoimentos = cachedDeps;
             if (Array.isArray(cachedFaq) && cachedFaq.length > 0) state.faqItems = cachedFaq;
             if (Array.isArray(cachedExp) && cachedExp.length > 0) state.expedienteItems = cachedExp;
             if (Array.isArray(cachedParc)) state.parceiros = cachedParc;
@@ -1804,35 +1872,20 @@
             updateFooterSyncDisplay(state.items.length);
             return;
           }
-        } catch (e) {
-          console.warn("Cache local indisponível:", e);
-        }
+        } catch (_) {}
       }
 
       try {
         const [catalogTable, logosTable, depTable, faqTable, expTable, parcTable, avisosTable] = await Promise.all([
-          fetchSheetTabGviz("Catálogo_Eletivas")
-            .catch(() => null)
-            .then(tbl => tbl || fetchSheetTabGviz("Catalogo_Eletivas").catch(() => null))
-            .then(tbl => tbl || fetchSheetTabGviz("Catalogo").catch(() => null))
-            .then(tbl => {
-              if (!tbl) throw new Error('Não foi possível ler a aba "Catálogo_Eletivas".');
-              return tbl;
-            }),
-          fetchSheetTabGviz("Projetos")
-            .catch(() => null)
-            .then(tbl => tbl || fetchSheetTabGviz("Projetos_Logos").catch(() => null)),
-          fetchSheetTabGviz("Relato de Experiências")
-            .catch(() => null)
-            .then(tbl => tbl || fetchSheetTabGviz("Depoimentos").catch(() => null)),
+          fetchSheetTabGviz("Catálogo_Eletivas"),
+          fetchSheetTabGviz("Projetos").catch(() => null).then(tbl => tbl || fetchSheetTabGviz("Projetos_Logos").catch(() => null)),
+          fetchSheetTabGviz("Relato de Experiências").catch(() => null).then(tbl => tbl || fetchSheetTabGviz("Depoimentos").catch(() => null)),
           fetchSheetTabGviz("FAQ").catch(() => null),
           fetchSheetTabGviz("Expediente").catch(() => null),
           fetchSheetTabGviz("Parceiros").catch(() => null),
           fetchSheetTabGviz("Avisos").catch(() => null)
         ]);
-
-        const catalogRows = gvizTableToRows(catalogTable);
-        const mappedItems = mapCatalogRowsToObjects(catalogRows);
+        const mappedItems = mapCatalogRowsToObjects(gvizTableToRows(catalogTable));
         if (mappedItems.length === 0) {
           throw new Error("A aba Catálogo_Eletivas retornou 0 registros.");
         }
@@ -1880,7 +1933,6 @@
         updateFooterSyncDisplay(state.items.length, nowLabel);
         if (forceRefresh) showToast(`Planilha sincronizada (${state.items.length} registros).`, "success");
       } catch (err) {
-        console.error(err);
         state.isLoading = false;
         state.loadError = err.message || "Não foi possível conectar à planilha do Google Drive.";
         if (footerEl) footerEl.textContent = "Falha na sincronização • Clique para tentar novamente";
@@ -1888,8 +1940,19 @@
       }
     }
 
+    function getDepoimentosForItem(item) {
+      if (!item || !Array.isArray(state.depoimentos)) return [];
+      const code = String(item.codigo || "").toUpperCase();
+      const normTitle = normalizeText(item.titulo);
+      return state.depoimentos.filter(d => {
+        if (d.codigo && code) return d.codigo === code;
+        const normRef = normalizeText(d.eletivaRef);
+        return Boolean(normTitle && normRef && (normRef === normTitle || normRef.includes(normTitle)));
+      });
+    }
+
     // =========================================================================
-    // 4. CONTROLES DE FILTRO, CHIPS E RENDERIZAÇÃO DA TABELA
+    // 4. CONTROLES DE FILTRO E RENDERIZAÇÃO DA TABELA
     // =========================================================================
     function populateFilterControls() {
       const areaSelect = document.getElementById("filter-area");
@@ -2004,9 +2067,18 @@
         if (q) {
           const haystack = normalizeText(
             [
-              item.codigo, item.titulo, item.area, item.objetivo_geral,
-              item.objetivos_especificos, item.justificativa, item.objetos_conhecimento,
-              item.competencia, item.habilidades, item.referencias, item.projetos, item.palavras_chaves
+              item.codigo,
+              item.titulo,
+              item.area,
+              item.objetivo_geral,
+              item.objetivos_especificos,
+              item.justificativa,
+              item.objetos_conhecimento,
+              item.competencia,
+              item.habilidades,
+              item.referencias,
+              item.projetos,
+              item.palavras_chaves
             ].join(" ")
           );
           if (!haystack.includes(q)) return false;
@@ -2033,7 +2105,6 @@
       const chipsBar = document.getElementById("active-filters-bar");
       const chipsContainer = document.getElementById("active-filters-chips");
       if (!chipsBar || !chipsContainer) return;
-
       const chips = [];
       if (state.search.trim()) chips.push({ label: `Busca: "${state.search.trim()}"`, type: "search" });
       if (state.area) chips.push({ label: `Área: ${state.area}`, type: "area" });
@@ -2068,15 +2139,14 @@
       const paginationControls = document.getElementById("pagination-controls");
       const pageAllCb = document.getElementById("checkbox-page-all");
       if (!tbody) return;
-
       const total = state.filtered.length;
       const totalCatalog = state.items.length;
+
       if (countBanner) {
         if (state.isLoading) countBanner.textContent = "Carregando ofertas...";
         else if (total === totalCatalog) countBanner.textContent = `Exibindo todas as ${totalCatalog} ofertas do catálogo`;
         else countBanner.textContent = `Exibindo ${total} de ${totalCatalog} ofertas filtradas`;
       }
-
       if (state.loadError) {
         tbody.innerHTML = `
           <tr>
@@ -2090,7 +2160,6 @@
         if (paginationControls) paginationControls.innerHTML = "";
         return;
       }
-
       if (total === 0) {
         tbody.innerHTML = `
           <tr>
@@ -2124,7 +2193,6 @@
           const fascBadge = fascOk
             ? `<span title="Fascículo disponível" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-xs">✓</span>`
             : `<span title="Fascículo indisponível" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-400 border border-slate-200 font-bold text-xs">✕</span>`;
-
           const parceiroBadge =
             parceiroInfo && parceiroInfo.parceiro
               ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">🤝 Parceria: ${escapeHtml(parceiroInfo.parceiro)}</span>`
@@ -2137,14 +2205,10 @@
             depCount > 0
               ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">💬 ${depCount} ${depCount === 1 ? "depoimento" : "depoimentos"}</span>`
               : "";
-
           const projectsCellHtml =
             itemProjects.length > 0
               ? `<div class="flex flex-wrap gap-1" title="${escapeHtml(itemProjects.join(" • "))}">
-                  ${itemProjects
-                    .slice(0, 2)
-                    .map(p => `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200 max-w-[14rem] truncate">${escapeHtml(p)}</span>`)
-                    .join("")}
+                  ${itemProjects.slice(0, 2).map(p => `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200 max-w-[14rem] truncate">${escapeHtml(p)}</span>`).join("")}
                   ${itemProjects.length > 2 ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">+${itemProjects.length - 2}</span>` : ""}
                 </div>`
               : `<span class="text-xs text-slate-400">—</span>`;
@@ -2163,9 +2227,7 @@
                 </div>
               </td>
               <td class="py-3 px-3 hidden md:table-cell">
-                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border ${areaTheme.badgeClass}">
-                  ${escapeHtml(item.area)}
-                </span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border ${areaTheme.badgeClass}">${escapeHtml(item.area)}</span>
               </td>
               <td class="py-3 px-3 hidden lg:table-cell">${projectsCellHtml}</td>
               <td class="py-3 pl-3 pr-4 text-center whitespace-nowrap">${fascBadge}</td>
@@ -2200,7 +2262,6 @@
       const pdfBtn = document.getElementById("btn-generate-pdf");
       const pdfLabel = document.getElementById("btn-generate-pdf-label");
       const clearBtn = document.getElementById("btn-clear-selection");
-
       if (pdfBtn && pdfLabel && !state.isGeneratingPdf) {
         pdfBtn.disabled = false;
         if (count > 0) {
@@ -2230,7 +2291,7 @@
     }
 
     // =========================================================================
-    // 5. MODAL DE EMENTA + DEPOIMENTOS + PROJETOS + PARCEIRO + LIGHTBOX + FAQ
+    // 5. MODAL DE EMENTA (4 ABAS), TALLY, LIGHTBOX E FAQ
     // =========================================================================
     function formatMultilineField(text) {
       const raw = String(text || "").trim();
@@ -2240,9 +2301,7 @@
         .map(l => l.trim())
         .filter(Boolean);
       if (lines.length > 1) {
-        return `<ul class="list-disc pl-5 space-y-1.5 text-slate-700">${lines
-          .map(l => `<li>${escapeHtml(l.replace(/^[•\-*]\s*/, ""))}</li>`)
-          .join("")}</ul>`;
+        return `<ul class="list-disc pl-5 space-y-1.5 text-slate-700">${lines.map(l => `<li>${escapeHtml(l.replace(/^[•\-*]\s*/, ""))}</li>`).join("")}</ul>`;
       }
       return `<p class="text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(raw)}</p>`;
     }
@@ -2253,7 +2312,6 @@
       state.activeModalCode = code;
       const areaTheme = getAreaTheme(item.area);
       const parceiroInfo = getParceiroForItem(item);
-      const isContinuation = parceiroInfo ? isContinuationStatus(parceiroInfo.statusInscricao, item.titulo) : false;
 
       const banner = document.getElementById("modal-header-banner");
       if (banner) banner.style.background = areaTheme.headerGradient;
@@ -2268,10 +2326,10 @@
         if (parceiroInfo && parceiroInfo.parceiro) {
           const initials = getInitials(parceiroInfo.parceiro);
           const visual = parceiroInfo.logoUrl
-            ? `<img src="${escapeHtml(normalizeDriveImageUrl(parceiroInfo.logoUrl))}" alt="${escapeHtml(parceiroInfo.parceiro)}" class="h-8 w-auto max-w-[96px] object-contain" onerror="this.style.display='none'" />`
+            ? `<img src="${escapeHtml(normalizeDriveImageUrl(parceiroInfo.logoUrl))}" alt="${escapeHtml(parceiroInfo.parceiro)}" class="h-8 w-auto max-w-[96px] object-contain" referrerpolicy="no-referrer" onerror="this.style.display='none'" />`
             : `<span class="w-8 h-8 rounded-lg bg-indigo-700 text-white font-extrabold text-xs inline-flex items-center justify-center shrink-0">${escapeHtml(initials)}</span>`;
           const innerContent = `
-            <div class="hidden sm:flex items-center gap-2.5 bg-white/95 text-slate-800 px-3 py-1.5 rounded-2xl shadow-xs border border-white/50">
+            <div class="flex items-center gap-2.5 bg-white/95 text-slate-800 px-3 py-1.5 rounded-2xl shadow-xs border border-white/50">
               ${visual}
               <div class="text-left leading-tight">
                 <div class="text-[9px] font-bold uppercase tracking-wider text-indigo-700">Em parceria com</div>
@@ -2288,6 +2346,7 @@
         }
       }
 
+      const isContinuation = parceiroInfo ? isContinuationStatus(parceiroInfo.statusInscricao, item.titulo) : false;
       let partnerBannerHtml = "";
       if (parceiroInfo) {
         if (parceiroInfo.parceiro) {
@@ -2305,6 +2364,28 @@
           partnerBannerHtml = `<div class="bg-sky-50/90 border border-sky-200 rounded-2xl p-3.5 text-xs text-sky-950"><strong>Oferta com Adesão Específica:</strong> ${adesaoNote}</div>`;
         }
       }
+
+      const projectList = splitProjects(item.projetos);
+      const areaLightBg = `rgb(${areaTheme.lightRgb.join(",")})`;
+      const areaSoftBorder = `rgba(${areaTheme.rgb.join(",")},0.35)`;
+      const projectsHtml =
+        projectList.length > 0
+          ? `<div class="rounded-2xl p-4 space-y-2.5 border" style="background:${areaLightBg};border-color:${areaSoftBorder}">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider ${areaTheme.accentTextClass}">Projeto(s) Relacionado(s)</h4>
+              <div class="flex flex-wrap gap-2">
+                ${projectList
+                  .map(proj => {
+                    const meta = getProjectMeta(proj);
+                    const fallbackSpan = `<span class="w-6 h-6 rounded-md text-white text-[10px] font-extrabold inline-flex items-center justify-center shrink-0" style="background:${escapeHtml(meta.cor)}">${escapeHtml(meta.sigla)}</span>`;
+                    const logoBadge = meta.logoUrl
+                      ? `<img src="${escapeHtml(normalizeDriveImageUrl(meta.logoUrl))}" alt="${escapeHtml(proj)}" class="w-7 h-7 rounded-md object-contain bg-white p-0.5 border border-slate-200 shrink-0" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" /><span class="w-6 h-6 rounded-md text-white text-[10px] font-extrabold hidden items-center justify-center shrink-0" style="background:${escapeHtml(meta.cor)}">${escapeHtml(meta.sigla)}</span>`
+                      : fallbackSpan;
+                    return `<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 shadow-2xs">${logoBadge}<span>${escapeHtml(proj)}</span></div>`;
+                  })
+                  .join("")}
+              </div>
+            </div>`
+          : "";
 
       const pairedFields = [
         [{ label: "Objetivo Geral", value: item.objetivo_geral }, { label: "Justificativa", value: item.justificativa }],
@@ -2324,30 +2405,11 @@
               <h4 class="text-xs font-extrabold uppercase tracking-wider ${areaTheme.accentTextClass}">${escapeHtml(field.label)}</h4>
               <div class="text-xs sm:text-sm">${formatMultilineField(field.value)}</div>
             </div>`;
-          if (hasL && hasR) return `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${renderCard(left)}${renderCard(right)}</div>`;
-          return renderCard(hasL ? left : right);
+          return hasL && hasR
+            ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${renderCard(left)}${renderCard(right)}</div>`
+            : renderCard(hasL ? left : right);
         })
         .join("");
-
-      const projectList = splitProjects(item.projetos);
-      const projectsHtml =
-        projectList.length > 0
-          ? `<div class="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 space-y-2.5">
-              <h4 class="text-xs font-extrabold uppercase tracking-wider ${areaTheme.accentTextClass}">Projeto(s) Relacionado(s)</h4>
-              <div class="flex flex-wrap gap-2">
-                ${projectList
-                  .map(proj => {
-                    const meta = getProjectMeta(proj);
-                    const fallbackSpan = `<span class="w-6 h-6 rounded-md text-white text-[10px] font-extrabold inline-flex items-center justify-center shrink-0" style="background:${escapeHtml(meta.cor)}">${escapeHtml(meta.sigla)}</span>`;
-                    const logoBadge = meta.logoUrl
-                      ? `<img src="${escapeHtml(normalizeDriveImageUrl(meta.logoUrl))}" alt="${escapeHtml(proj)}" class="w-7 h-7 rounded-md object-contain bg-white p-0.5 border border-slate-200 shrink-0" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" /><span class="w-6 h-6 rounded-md text-white text-[10px] font-extrabold hidden items-center justify-center shrink-0" style="background:${escapeHtml(meta.cor)}">${escapeHtml(meta.sigla)}</span>`
-                      : fallbackSpan;
-                    return `<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 shadow-2xs">${logoBadge}<span>${escapeHtml(proj)}</span></div>`;
-                  })
-                  .join("")}
-              </div>
-            </div>`
-          : "";
 
       const kwList = splitKeywords(item.palavras_chaves);
       const kwHtml =
@@ -2406,10 +2468,12 @@
         const fascHtml = hasFasciculo(item.fasciculo)
           ? `<a id="btn-modal-fasciculo" href="${escapeHtml(item.fasciculo)}" target="_blank" rel="noopener noreferrer"
               class="justify-center inline-flex items-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-2xs transition ${areaTheme.btnClass}">
-              <span class="sm:hidden">Fascículo ↗</span>
-              <span class="hidden sm:inline">Abrir fascículo da eletiva ↗</span>
+              <span class="sm:hidden">Fascículo ↗</span><span class="hidden sm:inline">Abrir fascículo da eletiva ↗</span>
             </a>`
-          : `<span id="btn-modal-fasciculo" class="justify-center inline-flex items-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-400 border border-slate-200 cursor-default">Sem fascículo</span>`;
+          : `<span id="btn-modal-fasciculo"
+              class="justify-center inline-flex items-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-400 border border-slate-200 cursor-default">
+              Sem fascículo
+            </span>`;
 
         let inscHtml = "";
         if (parceiroInfo && !isContinuation) {
@@ -2440,80 +2504,30 @@
       document.body.style.overflow = "hidden";
     }
 
-    function renderProjetosTab(item, projectList, areaTheme) {
-      const container = document.getElementById("modal-body-projetos");
-      if (!container) return;
-      const customArtMap = parseItemProjectArticulations(item, projectList);
-      const cardsHtml = projectList
-        .map(proj => {
-          const meta = getProjectMeta(proj);
-          const fallbackBadge = `<div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl text-white font-extrabold text-base sm:text-lg flex items-center justify-center shrink-0 shadow-xs" style="background:${escapeHtml(meta.cor)}">${escapeHtml(meta.sigla)}</div>`;
-          const visualBlock = meta.logoUrl
-            ? `<img src="${escapeHtml(normalizeDriveImageUrl(meta.logoUrl))}" alt="${escapeHtml(proj)}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-contain bg-white p-2 border border-slate-200 shadow-xs shrink-0" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl text-white font-extrabold text-base sm:text-lg hidden items-center justify-center shrink-0 shadow-xs" style="background:${escapeHtml(meta.cor)}">${escapeHtml(meta.sigla)}</div>`
-            : fallbackBadge;
-          const descText =
-            (meta.descricao && meta.descricao.trim()) ||
-            `Iniciativa estratégica da Secretaria da Educação do Estado do Ceará (SEDUC-CE) voltada ao fortalecimento das aprendizagens, do protagonismo estudantil e da formação integral nas escolas públicas estaduais.`;
-          const artText =
-            customArtMap.get(proj) ||
-            (meta.articulacaoPadrao && meta.articulacaoPadrao.trim()) ||
-            `A unidade curricular "${item.titulo}" articula objetivos, metodologias e vivências práticas que preparam os estudantes para desenvolverem ações e culminâncias vinculadas ao ${proj}.`;
-          const softAreaBg = `rgba(${areaTheme.rgb.join(", ")}, 0.06)`;
-          const softAreaBorder = `rgba(${areaTheme.rgb.join(", ")}, 0.24)`;
-          return `
-            <article class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-2xs">
-              <div class="flex items-center gap-4 border-b border-slate-100 pb-4">
-                ${visualBlock}
-                <h4 class="text-base sm:text-xl font-extrabold text-slate-900 leading-snug min-w-0">${escapeHtml(proj)}</h4>
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5 space-y-1.5">
-                  <h5 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">O que é o projeto</h5>
-                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(descText)}</p>
-                </div>
-                <div class="border rounded-xl p-3.5 space-y-1.5" style="background-color: ${softAreaBg}; border-color: ${softAreaBorder};">
-                  <h5 class="text-[11px] font-extrabold uppercase tracking-wider ${areaTheme.accentTextClass}">Articulação com esta oferta</h5>
-                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(artText)}</p>
-                </div>
-              </div>
-            </article>`;
-        })
-        .join("");
-      container.innerHTML = `
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-600">
-          Conheça os projetos e iniciativas da <strong>SEDUC-CE</strong> articulados à unidade curricular <strong>${escapeHtml(item.codigo)} — ${escapeHtml(item.titulo)}</strong>:
-        </div>
-        <div class="space-y-4">${cardsHtml}</div>`;
-    }
-
     function renderParceiroTab(item, parceiroInfo, isContinuation) {
       const container = document.getElementById("modal-body-parceiro");
       if (!container || !parceiroInfo) return;
       const initials = getInitials(parceiroInfo.parceiro);
       const logoBlock = parceiroInfo.logoUrl
-        ? `<img src="${escapeHtml(normalizeDriveImageUrl(parceiroInfo.logoUrl))}" alt="${escapeHtml(parceiroInfo.parceiro)}" class="h-16 w-auto max-w-[160px] object-contain rounded-xl border border-slate-200 p-2 bg-white" onerror="this.style.display='none'" />`
+        ? `<img src="${escapeHtml(normalizeDriveImageUrl(parceiroInfo.logoUrl))}" alt="${escapeHtml(parceiroInfo.parceiro)}" class="h-16 w-auto max-w-[160px] object-contain rounded-xl border border-slate-200 p-2 bg-white" referrerpolicy="no-referrer" onerror="this.style.display='none'" />`
         : `<div class="w-16 h-16 rounded-2xl bg-indigo-700 text-white font-extrabold text-lg flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>`;
-
       const st = normalizeText(parceiroInfo.statusInscricao);
       const isOpen = !isContinuation && (st.startsWith("abert") || st === "ativo" || st === "sim") && /^https?:\/\//i.test(parceiroInfo.inscricaoUrl);
+
       let ctaCardHtml = "";
       if (isContinuation) {
         ctaCardHtml = `<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-950"><strong>Componente de Continuidade (Módulo II):</strong> Esta oferta dá sequência à formação iniciada no Módulo I e não exige nova inscrição da escola.</div>`;
       } else if (isOpen) {
-        ctaCardHtml = `
-          <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        ctaCardHtml = `<div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div class="space-y-0.5">
               <div class="text-xs sm:text-sm font-bold text-indigo-950">Adesão escolar aberta para ${escapeHtml(item.titulo)}</div>
               <p class="text-xs text-indigo-900/80">Realize a manifestação de interesse ou inscrição da sua escola pelo formulário oficial.</p>
             </div>
-            <a href="${escapeHtml(parceiroInfo.inscricaoUrl)}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-semibold shadow-2xs transition">
-              <span>Inscrever escola nesta eletiva ↗</span>
-            </a>
+            <a href="${escapeHtml(parceiroInfo.inscricaoUrl)}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-semibold shadow-2xs transition"><span>Inscrever escola nesta eletiva ↗</span></a>
           </div>`;
       } else {
         const badgeText = st.startsWith("encerrad") ? "Adesão encerrada" : "Em breve!";
-        ctaCardHtml = `
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        ctaCardHtml = `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div class="space-y-0.5">
               <div class="text-xs sm:text-sm font-bold text-slate-800">Adesão escolar para esta eletiva</div>
               <p class="text-xs text-slate-600">O período de inscrição junto à instituição parceira será divulgado pelos canais oficiais da SEDUC-CE.</p>
@@ -2549,6 +2563,59 @@
         ${ctaCardHtml}`;
     }
 
+    function renderProjetosTab(item, projectList, areaTheme) {
+      const container = document.getElementById("modal-body-projetos");
+      if (!container) return;
+      const customArtMap = parseItemProjectArticulations(item, projectList);
+      const areaLightBg = `rgb(${areaTheme.lightRgb.join(",")})`;
+      const areaSoftBorder = `rgba(${areaTheme.rgb.join(",")},0.35)`;
+
+      const cardsHtml = projectList
+        .map(proj => {
+          const meta = getProjectMeta(proj);
+          const fallbackBadge = `<div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl text-white font-extrabold text-lg flex items-center justify-center shrink-0 shadow-xs" style="background:${escapeHtml(meta.cor)}">${escapeHtml(meta.sigla)}</div>`;
+          const visualBlock = meta.logoUrl
+            ? `<div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border border-slate-200/90 shadow-xs p-2 flex items-center justify-center shrink-0">
+                <img src="${escapeHtml(normalizeDriveImageUrl(meta.logoUrl))}" alt="${escapeHtml(proj)}" class="w-full h-full object-contain" referrerpolicy="no-referrer" onerror="this.parentElement.style.display='none';this.parentElement.nextElementSibling.style.display='flex';" />
+              </div>
+              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl text-white font-extrabold text-lg hidden items-center justify-center shrink-0 shadow-xs" style="background:${escapeHtml(meta.cor)}">${escapeHtml(meta.sigla)}</div>`
+            : fallbackBadge;
+
+          const descText =
+            (meta.descricao && meta.descricao.trim()) ||
+            `Iniciativa estratégica da Secretaria da Educação do Estado do Ceará (SEDUC-CE) voltada ao fortalecimento das aprendizagens, do protagonismo estudantil e da formação integral nas escolas públicas estaduais.`;
+          const artText =
+            customArtMap.get(proj) ||
+            (meta.articulacaoPadrao && meta.articulacaoPadrao.trim()) ||
+            `A unidade curricular "${item.titulo}" articula objetivos, metodologias e vivências práticas que preparam os estudantes para desenvolverem ações e culminâncias vinculadas ao ${proj}.`;
+
+          return `
+            <article class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs">
+              <div class="flex items-center gap-4 border-b border-slate-100 pb-3.5">
+                ${visualBlock}
+                <h4 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug min-w-0">${escapeHtml(proj)}</h4>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5 space-y-1.5">
+                  <h5 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">O que é o projeto</h5>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(descText)}</p>
+                </div>
+                <div class="rounded-xl p-3.5 space-y-1.5 border" style="background:${areaLightBg};border-color:${areaSoftBorder}">
+                  <h5 class="text-[11px] font-extrabold uppercase tracking-wider ${areaTheme.accentTextClass}">Articulação com esta oferta</h5>
+                  <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(artText)}</p>
+                </div>
+              </div>
+            </article>`;
+        })
+        .join("");
+
+      container.innerHTML = `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs text-slate-600">
+          Conheça os projetos e iniciativas da <strong>SEDUC-CE</strong> articulados à unidade curricular <strong>${escapeHtml(item.codigo)} — ${escapeHtml(item.titulo)}</strong>:
+        </div>
+        <div class="space-y-4">${cardsHtml}</div>`;
+    }
+
     function renderDepoimentosTab(item, deps) {
       const container = document.getElementById("modal-body-depoimentos");
       if (!container) return;
@@ -2569,9 +2636,7 @@
           `<div class="py-12 px-4 text-center bg-slate-50/60 border border-dashed border-slate-200 rounded-2xl space-y-2">
             <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 mx-auto flex items-center justify-center text-xl">💬</div>
             <h4 class="text-sm sm:text-base font-bold text-slate-800">Ainda não há depoimentos publicados para esta oferta</h4>
-            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
-              Assim que professores e estudantes compartilharem suas experiências com <strong>${escapeHtml(item.titulo)}</strong>, os relatos e registros fotográficos aparecerão aqui!
-            </p>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">Assim que professores e estudantes compartilharem suas experiências com <strong>${escapeHtml(item.titulo)}</strong>, os relatos e registros fotográficos aparecerão aqui!</p>
           </div>`;
         document.getElementById("btn-send-depoimento")?.addEventListener("click", () => openTallyDepoimentoModal(item));
         return;
@@ -2589,7 +2654,7 @@
                       <div class="relative aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
                         <button type="button" data-open-lightbox-dep="${depIdx}" data-open-lightbox-photo="${photoIdx}"
                           class="group w-full h-full block focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer">
-                          <img src="${escapeHtml(photoUrl)}" alt="Foto ${photoIdx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" loading="lazy"
+                          <img src="${escapeHtml(photoUrl)}" alt="Foto ${photoIdx + 1}" referrerpolicy="no-referrer" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" loading="lazy"
                             onerror="const wrap=this.closest('button'); wrap.classList.add('hidden'); wrap.nextElementSibling.classList.remove('hidden'); wrap.nextElementSibling.classList.add('flex');" />
                           <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-medium">Ampliar</span>
                         </button>
@@ -3006,18 +3071,39 @@
           fetchImageAsDataUrl(BRAND_LOGOS.seducBrancoUrl),
           fetchImageAsDataUrl(BRAND_LOGOS.seducInvertidoUrl)
         ]);
-        const seducColorLogo = await probeImageAsset(seducColorRaw);
-        const seducWhiteLogo = await probeImageAsset(seducWhiteRaw);
-        const seducBackLogo = await probeImageAsset(seducInvertidoRaw);
+        // Redimensionamento proporcional (~260–300 DPI) evita PNGs gigantes sem compressão no PDF
+        const seducColorLogo = await probeImageAsset(seducColorRaw, {
+          maxDim: 760,
+          format: "JPEG",
+          bgColor: "#FFFFFF",
+          quality: 0.9
+        });
+        const seducWhiteLogo = await probeImageAsset(seducWhiteRaw, {
+          maxDim: 560,
+          format: "PNG"
+        });
+        const seducBackLogo = await probeImageAsset(seducInvertidoRaw, {
+          maxDim: 1200,
+          format: "PNG"
+        });
 
         const drawSeducWhiteBannerLogo = (docInstance, xPos, centerY, targetW) => {
           if (!seducWhiteLogo) return;
           const drawH = targetW / seducWhiteLogo.ratio;
-          docInstance.addImage(seducWhiteLogo.dataUrl, seducWhiteLogo.format, xPos, centerY - drawH / 2, targetW, drawH);
+          docInstance.addImage(
+            seducWhiteLogo.dataUrl,
+            seducWhiteLogo.format,
+            xPos,
+            centerY - drawH / 2,
+            targetW,
+            drawH,
+            "seduc_white_logo",
+            "MEDIUM"
+          );
         };
 
         const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
         const pageW = doc.internal.pageSize.getWidth();
         const pageH = doc.internal.pageSize.getHeight();
         const margin = 14;
@@ -3091,7 +3177,16 @@
         if (seducColorLogo) {
           const logoW = 58;
           const logoH = logoW / seducColorLogo.ratio;
-          doc.addImage(seducColorLogo.dataUrl, seducColorLogo.format, pageW - coverMarginX - logoW, pageH - 22 - logoH, logoW, logoH);
+          doc.addImage(
+            seducColorLogo.dataUrl,
+            seducColorLogo.format,
+            pageW - coverMarginX - logoW,
+            pageH - 22 - logoH,
+            logoW,
+            logoH,
+            "seduc_color_logo",
+            "MEDIUM"
+          );
         }
 
         // PÁGINA 2: EXPEDIENTE INSTITUCIONAL
@@ -3196,7 +3291,6 @@
           if (state.selectedKeywords.size > 0) activeFilterNotes.push(`Palavras-chave (${state.keywordsLogic === "AND" ? "E" : "OU"}): ${[...state.selectedKeywords].join(", ")}`);
           if (state.search.trim()) activeFilterNotes.push(`Termo buscado: "${state.search.trim()}"`);
         }
-        // Caixa "INFORMAÇÕES DESTA EDIÇÃO" (data/hora de geração + critérios/seleção)
         const editionInfoLines = [
           `Edição: ${isFullCatalog ? "Catálogo Completo" : "Catálogo Personalizado"} (${sortedItems.length} ${sortedItems.length === 1 ? "oferta curricular" : "ofertas curriculares"})`,
           `Fortaleza – CE • Gerado em ${generatedAtLabel}`
@@ -3225,7 +3319,7 @@
         doc.setFillColor(236, 253, 245); doc.setDrawColor(167, 243, 208);
         doc.roundedRect(margin, portalBoxY, usableW, 30, 3.5, 3.5, "FD");
         const siteQr = generateQrDataUrl(PUBLIC_SITE_URL, "#163A4A", 180);
-        if (siteQr) doc.addImage(siteQr, "PNG", margin + 4, portalBoxY + 3, 24, 24);
+        if (siteQr) doc.addImage(siteQr, "PNG", margin + 4, portalBoxY + 3, 24, 24, "qr_portal", "FAST");
         const textOffsetX = siteQr ? margin + 33 : margin + 6;
         doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.setTextColor(...P27.petroleo);
         doc.text("ACESSE O CATÁLOGO INTERATIVO ONLINE", textOffsetX, portalBoxY + 9.5);
@@ -3260,10 +3354,21 @@
         });
 
         const projectLogoAssets = new Map();
+        const logoUrlAssetCache = new Map();
+        let nextLogoAliasIdx = 0;
         await Promise.all([...projectMap.keys()].map(async proj => {
           const meta = getProjectMeta(proj);
           if (!meta || !meta.logoUrl) return;
-          const asset = await probeImageAsset(await fetchImageAsDataUrl(normalizeDriveImageUrl(meta.logoUrl)));
+          const resolvedUrl = normalizeDriveImageUrl(meta.logoUrl);
+          if (!logoUrlAssetCache.has(resolvedUrl)) {
+            const pendingAsset = (async () => {
+              const rawLogo = await fetchImageAsDataUrl(resolvedUrl);
+              const asset = await probeImageAsset(rawLogo, { maxDim: 280, format: "PNG" });
+              return asset ? { ...asset, alias: `proj_logo_${nextLogoAliasIdx++}` } : null;
+            })();
+            logoUrlAssetCache.set(resolvedUrl, pendingAsset);
+          }
+          const asset = await logoUrlAssetCache.get(resolvedUrl);
           if (asset) projectLogoAssets.set(proj, asset);
         }));
         const projLogoSlot = 19;
@@ -3319,7 +3424,7 @@
         const indexFirstPageNum = doc.getNumberOfPages() + 1;
         for (let p = 0; p < totalIndexPages; p++) doc.addPage();
 
-        // FICHAS DAS EMENTAS (CORES ORIGINAIS DAS 6 ÁREAS!)
+        // FICHAS DAS EMENTAS (CORES ORIGINAIS DAS 6 ÁREAS)
         const itemStartPages = [];
         const colGap = 4;
         const colW = (usableW - colGap) / 2;
@@ -3431,7 +3536,7 @@
             doc.setFillColor(...theme.lightRgb); doc.setDrawColor(...theme.rgb); doc.setLineWidth(0.3);
             doc.roundedRect(margin, fy, usableW, footerCardH, 2.5, 2.5, "FD");
             const fascQr = generateQrDataUrl(item.fasciculo, theme.hex, 150);
-            if (fascQr) doc.addImage(fascQr, "PNG", margin + 2.5, fy + 2, 14, 14);
+            if (fascQr) doc.addImage(fascQr, "PNG", margin + 2.5, fy + 2, 14, 14, `qr_fasc_${itemStartPages.length}`, "FAST");
             const qx = fascQr ? margin + 20 : margin + 4;
             doc.setFont("helvetica", "bold"); doc.setFontSize(8.2); doc.setTextColor(...theme.rgb);
             doc.text("FASCÍCULO PEDAGÓGICO DISPONÍVEL", qx, fy + 6.8);
@@ -3617,7 +3722,16 @@
                   let drawW = projLogoSlot, drawH = projLogoSlot;
                   if (logoAsset.ratio > 1) drawH = projLogoSlot / logoAsset.ratio;
                   else if (logoAsset.ratio < 1) drawW = projLogoSlot * logoAsset.ratio;
-                  doc.addImage(logoAsset.dataUrl, logoAsset.format, margin + 3 + (projLogoSlot - drawW) / 2, boxTopY + (boxH - drawH) / 2, drawW, drawH);
+                  doc.addImage(
+                    logoAsset.dataUrl,
+                    logoAsset.format,
+                    margin + 3 + (projLogoSlot - drawW) / 2,
+                    boxTopY + (boxH - drawH) / 2,
+                    drawW,
+                    drawH,
+                    logoAsset.alias,
+                    "MEDIUM"
+                  );
                 }
                 const tx = logoAsset ? margin + 25.5 : margin + 3.5;
                 doc.setTextColor(71, 85, 105);
@@ -3650,17 +3764,15 @@
         doc.addPage();
         doc.setFillColor(255, 255, 255);
         doc.rect(0, 0, pageW, pageH, "F");
-        // 4 blocos superiores em escada espelhada (esquerda -> direita: Âmbar, Laranja, Verde, Turquesa)
         doc.setFillColor(...P27.ambar);    doc.rect(0, 0, coverColW, 18, "F");
         doc.setFillColor(...P27.laranja);  doc.rect(coverColW, 0, coverColW, 46, "F");
         doc.setFillColor(...P27.verde);    doc.rect(coverColW * 2, 0, coverColW, 86, "F");
         doc.setFillColor(...P27.turquesa); doc.rect(coverColW * 3, 0, coverColW, 113, "F");
-        // 4 faixas horizontais inferiores espelhadas
         doc.setFillColor(...P27.ambar);    doc.rect(0, pageH - coverBotH, coverColW, coverBotH, "F");
         doc.setFillColor(...P27.laranja);  doc.rect(coverColW, pageH - coverBotH, coverColW, coverBotH, "F");
         doc.setFillColor(...P27.verde);    doc.rect(coverColW * 2, pageH - coverBotH, coverColW, coverBotH, "F");
         doc.setFillColor(...P27.turquesa); doc.rect(coverColW * 3, pageH - coverBotH, coverColW, coverBotH, "F");
-        // Logomarca invertida (fundo branco, logo transparente) sobre fundo #F04E23 recuado
+
         const backCenterY = 192;
         if (seducBackLogo) {
           let backLogoW = 104;
@@ -3680,7 +3792,9 @@
             backX,
             backY,
             backLogoW,
-            backLogoH
+            backLogoH,
+            "seduc_back_logo",
+            "MEDIUM"
           );
         } else {
           doc.setFont("helvetica", "bold"); doc.setFontSize(28); doc.setTextColor(...P27.laranja);
