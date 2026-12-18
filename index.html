@@ -3841,12 +3841,15 @@
 
         const areaIndexPageCount = areaIndexPages.length;
         const projectIndexPageCount = projectIndexPages.length;
-        const totalIndexPages = areaIndexPageCount + projectIndexPageCount;
+        const hasProjectIntroPage = projectIndexPageCount > 0;
+        const totalIndexPages = areaIndexPageCount + (hasProjectIntroPage ? 1 : 0) + projectIndexPageCount;
         const indexFirstPageNum = doc.getNumberOfPages() + 1;
         for (let p = 0; p < totalIndexPages; p++) doc.addPage();
+        const projectIntroPageNum = hasProjectIntroPage ? indexFirstPageNum + areaIndexPageCount : null;
+        const projectIndexStartPageNum = indexFirstPageNum + areaIndexPageCount + (hasProjectIntroPage ? 1 : 0);
 
         // =====================================================================
-        // FICHAS DAS EMENTAS (PRESERVANDO AS CORES DAS 6 ÁREAS)
+        // FICHAS DAS EMENTAS (OPÇÃO B: PREENCHIMENTO VERTICAL EQUILIBRADO)
         // =====================================================================
         const itemStartPages = [];
         const colGap = 4;
@@ -3903,14 +3906,13 @@
             }
           }
 
-          let fy = bannerH + 6;
-
-          const drawBlock = (label, text, x, y, width, highlight = false) => {
+          const drawBlock = (label, text, x, y, width, highlight = false, forcedHeight = null) => {
             const clean = sanitizePdfText(text).trim();
             if (!clean) return 0;
             doc.setFont("helvetica", "normal"); doc.setFontSize(8.2);
             const lines = doc.splitTextToSize(clean, width - 5);
-            const boxH = 7.5 + lines.length * 3.7;
+            const naturalH = 7.5 + lines.length * 3.7;
+            const boxH = forcedHeight !== null ? Math.max(naturalH, forcedHeight) : naturalH;
             if (highlight) {
               doc.setFillColor(...theme.lightRgb);
               doc.setDrawColor(...theme.rgb);
@@ -3948,38 +3950,73 @@
             [{ label: "Projeto(s) Relacionado(s)", value: item.projetos, highlight: true }, { label: "Palavras-chave", value: item.palavras_chaves, highlight: true }]
           ];
 
+          // Monta a lista de linhas mensuradas para decidir entre Opção B (1 página) ou quebra natural (2+ páginas)
+          const rowPlan = [];
           for (const [leftB, rightB] of pairedBlocks) {
             const hL = measureBlockH(leftB.value, colW);
             const hR = measureBlockH(rightB.value, colW);
-            const rowH = Math.max(hL, hR);
-            if (rowH === 0) continue;
-            if (fy + rowH > bottomLimit) { doc.addPage(); fy = 16; }
+            if (Math.max(hL, hR) === 0) continue;
             if (hL > 0 && hR > 0) {
-              drawBlock(leftB.label, leftB.value, margin, fy, colW, Boolean(leftB.highlight));
-              drawBlock(rightB.label, rightB.value, margin + colW + colGap, fy, colW, Boolean(rightB.highlight));
-              fy += rowH + 2.2;
+              rowPlan.push({ mode: "pair", leftB, rightB, height: Math.max(hL, hR), elastic: !leftB.highlight });
             } else {
               const singleB = hL > 0 ? leftB : rightB;
-              const fullH = measureBlockH(singleB.value, usableW);
-              if (fy + fullH > bottomLimit) { doc.addPage(); fy = 16; }
-              drawBlock(singleB.label, singleB.value, margin, fy, usableW, Boolean(singleB.highlight));
-              fy += fullH + 2.2;
+              rowPlan.push({ mode: "single", singleB, height: measureBlockH(singleB.value, usableW), elastic: !singleB.highlight });
             }
           }
-
           if (item.referencias && item.referencias.trim()) {
-            const refH = measureBlockH(item.referencias, usableW);
-            if (fy + refH > bottomLimit) { doc.addPage(); fy = 16; }
-            drawBlock("Referências", item.referencias, margin, fy, usableW);
-            fy += refH + 2.5;
+            rowPlan.push({
+              mode: "single",
+              singleB: { label: "Referências", value: item.referencias, highlight: false },
+              height: measureBlockH(item.referencias, usableW),
+              elastic: true
+            });
           }
 
-          // Cards finais: Fascículo (esquerda) e Oferta com Adesão Específica (direita) lado a lado quando ambos existirem
           const itemInscInfo = getParceiroInscricaoInfo(itemParceiro, item.titulo);
           const showAdesaoCard = Boolean(itemInscInfo && !itemInscInfo.isContinuation);
           const showFascCard = hasFasciculo(item.fasciculo);
+          const hasFooterCards = showFascCard || showAdesaoCard;
+          const cardH = showFascCard && showAdesaoCard ? 20 : showFascCard ? 18 : 16.5;
 
-          if (showFascCard || showAdesaoCard) {
+          const startFy = bannerH + 6;
+          const baseGap = 2.2;
+          const totalRowsH = rowPlan.reduce((sum, r) => sum + r.height, 0);
+          const baseGapsTotal = Math.max(0, rowPlan.length - 1) * baseGap;
+          const footerReserve = hasFooterCards ? cardH + 3 : 0;
+          const fitsOnePage = startFy + totalRowsH + baseGapsTotal + footerReserve <= bottomLimit;
+
+          // Opção B: distribui a folga vertical entre respiro das linhas (~40%) e altura das caixas (~60%)
+          let rowGap = baseGap;
+          let extraBoxPerElastic = 0;
+          if (fitsOnePage && rowPlan.length > 0) {
+            const availForBody = bottomLimit - startFy - footerReserve;
+            const slack = Math.max(0, availForBody - totalRowsH - baseGapsTotal);
+            const gapSlots = Math.max(1, rowPlan.length - 1);
+            const maxGapAdd = 4.2;
+            const extraGapTotal = Math.min(gapSlots * maxGapAdd, slack * 0.42);
+            rowGap = baseGap + extraGapTotal / gapSlots;
+            const remainingForBoxes = Math.max(0, slack - extraGapTotal);
+            const elasticCount = rowPlan.filter(r => r.elastic).length;
+            if (elasticCount > 0) {
+              extraBoxPerElastic = Math.min(12, remainingForBoxes / elasticCount);
+            }
+          }
+
+          let fy = startFy;
+          for (const row of rowPlan) {
+            const targetH = fitsOnePage && row.elastic ? row.height + extraBoxPerElastic : row.height;
+            if (!fitsOnePage && fy + targetH > bottomLimit) { doc.addPage(); fy = 16; }
+            if (row.mode === "pair") {
+              drawBlock(row.leftB.label, row.leftB.value, margin, fy, colW, Boolean(row.leftB.highlight), targetH);
+              drawBlock(row.rightB.label, row.rightB.value, margin + colW + colGap, fy, colW, Boolean(row.rightB.highlight), targetH);
+            } else {
+              drawBlock(row.singleB.label, row.singleB.value, margin, fy, usableW, Boolean(row.singleB.highlight), targetH);
+            }
+            fy += targetH + rowGap;
+          }
+
+          // Cards finais: Fascículo (esquerda) e Oferta com Adesão Específica (direita)
+          if (hasFooterCards) {
             const drawFasciculoCard = (x, y, width, height) => {
               doc.setFillColor(...theme.lightRgb); doc.setDrawColor(...theme.rgb); doc.setLineWidth(0.3);
               doc.roundedRect(x, y, width, height, 2.4, 2.4, "FD");
@@ -4044,163 +4081,100 @@
               }
             };
 
-            const cardH = showFascCard && showAdesaoCard ? 20 : showFascCard ? 18 : 16.5;
-            if (fy + cardH > bottomLimit) { doc.addPage(); fy = 16; }
+            let cardY = fy;
+            if (fitsOnePage) {
+              // Ancora o bloco de Fascículo/Adesão no rodapé da folha
+              cardY = bottomLimit - cardH;
+            } else if (cardY + cardH > bottomLimit) {
+              doc.addPage();
+              cardY = 16;
+            }
 
             if (showFascCard && showAdesaoCard) {
-              drawFasciculoCard(margin, fy, colW, cardH);
-              drawAdesaoCard(margin + colW + colGap, fy, colW, cardH);
+              drawFasciculoCard(margin, cardY, colW, cardH);
+              drawAdesaoCard(margin + colW + colGap, cardY, colW, cardH);
             } else if (showFascCard) {
-              drawFasciculoCard(margin, fy, usableW, cardH);
+              drawFasciculoCard(margin, cardY, usableW, cardH);
             } else {
-              drawAdesaoCard(margin, fy, usableW, cardH);
+              drawAdesaoCard(margin, cardY, usableW, cardH);
             }
           }
         });
 
         // =====================================================================
-        // SEÇÃO DE PERGUNTAS FREQUENTES (FAQ)
+        // PÁGINA DE APRESENTAÇÃO DO ÍNDICE POR PROJETOS SEDUC-CE (MEIA LAUDA)
         // =====================================================================
-        let faqStartPage = null;
-        if (hasFaqSection) {
-          doc.addPage();
-          faqStartPage = doc.getNumberOfPages();
-          doc.setFillColor(...P27.verde); doc.rect(0, 0, pageW, 24, "F");
-          doc.setFillColor(...P27.ambar); doc.rect(0, 24, pageW, 1.6, "F");
-          doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(255, 255, 255);
-          doc.text("PERGUNTAS FREQUENTES (FAQ)", margin, 15);
-          drawSeducWhiteBannerLogo(pageW - margin - 42, 12, 42);
+        if (hasProjectIntroPage && projectIntroPageNum) {
+          doc.setPage(projectIntroPageNum);
+          doc.setFillColor(...P27.petroleo); doc.rect(0, 0, pageW, 24, "F");
+          doc.setFillColor(...P27.turquesa); doc.rect(0, 24, pageW, 1.4, "F");
+          doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(255, 255, 255);
+          doc.text("COMO USAR O ÍNDICE POR PROJETOS SEDUC-CE", margin, 15);
+          drawSeducWhiteBannerLogo(pageW - margin - 38, 12, 38);
 
-          let fqY = 33;
-          const faqMaxY = pageH - 16;
-          state.faqItems.forEach((faq, fIdx) => {
-            const qText = sanitizePdfText(`${fIdx + 1}. ${faq.pergunta}`);
-            const aText = sanitizePdfText(faq.resposta);
-            doc.setFont("helvetica", "bold"); doc.setFontSize(9.2);
-            const qLines = doc.splitTextToSize(qText, usableW - 8);
-            doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
-            const aLines = doc.splitTextToSize(aText, usableW - 8);
-            const cardH = 8 + qLines.length * 4.2 + aLines.length * 3.9;
-            if (fqY + cardH > faqMaxY) { doc.addPage(); fqY = 18; }
-            doc.setFillColor(248, 250, 252); doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.25);
-            doc.roundedRect(margin, fqY, usableW, cardH, 2.5, 2.5, "FD");
-            let ty = fqY + 5.5;
-            doc.setFont("helvetica", "bold"); doc.setFontSize(9.2); doc.setTextColor(...P27.petroleo);
-            for (const ql of qLines) { doc.text(ql, margin + 4, ty); ty += 4.2; }
-            ty += 0.8;
-            doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(51, 65, 85);
-            for (const al of aLines) { doc.text(al, margin + 4, ty); ty += 3.9; }
-            fqY += cardH + 3.5;
-          });
-        }
+          let ipy = 38;
+          doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(...P27.petroleo);
+          doc.text("Uma nova forma de navegar pelas mesmas ementas", margin, ipy);
+          ipy += 8;
 
-        // =====================================================================
-        // ÍNDICE REMISSIVO POR PALAVRAS-CHAVE (3 COLUNAS, ALFABÉTICO E CLICÁVEL)
-        // =====================================================================
-        const kwIndexMap = new Map();
-        sortedItems.forEach((item, idx) => {
-          splitKeywords(item.palavras_chaves).forEach(kw => {
-            if (!kwIndexMap.has(kw)) kwIndexMap.set(kw, []);
-            kwIndexMap.get(kw).push({ codigo: item.codigo, page: itemStartPages[idx] });
-          });
-        });
-        const sortedKwKeys = [...kwIndexMap.keys()].sort((a, b) => a.localeCompare(b, "pt-BR"));
-        let remissivoStartPage = null;
+          const introProjParas = [
+            "O Índice por Projetos SEDUC-CE é uma novidade desta edição, criada para apoiar escolas, professores e estudantes que já participam — ou desejam participar — das ações, selos, festivais e olimpíadas promovidos pela Secretaria da Educação do Estado do Ceará.",
+            "Atenção: este índice não apresenta eletivas exclusivas nem componentes inéditos. Todas as ofertas listadas aqui são exatamente as mesmas já organizadas no Índice por Área do Conhecimento / Eixo, apenas reagrupadas de acordo com os projetos estaduais com os quais dialogam.",
+            "Por isso, é natural que um mesmo código apareça em mais de um projeto ao mesmo tempo — uma única eletiva ou clube pode, por exemplo, fortalecer simultaneamente a participação no Ceará Científico, no Selo Escola Sustentável e no C-Jovem."
+          ];
 
-        if (sortedKwKeys.length > 0) {
-          doc.addPage();
-          remissivoStartPage = doc.getNumberOfPages();
-          const drawRemissivoBanner = isContinuation => {
-            doc.setFillColor(...P27.verde); doc.rect(0, 0, pageW, 24, "F");
-            doc.setFillColor(...P27.ambar); doc.rect(0, 24, pageW, 1.6, "F");
-            doc.setFont("helvetica", "bold"); doc.setFontSize(12.5); doc.setTextColor(255, 255, 255);
-            doc.text(
-              isContinuation ? "ÍNDICE REMISSIVO POR PALAVRAS-CHAVE (CONT.)" : "ÍNDICE REMISSIVO POR PALAVRAS-CHAVE",
-              margin,
-              15
-            );
-            drawSeducWhiteBannerLogo(pageW - margin - 40, 12, 40);
-          };
-          drawRemissivoBanner(false);
-
-          const remCols = 3;
-          const remColGap = 5.5;
-          const remColW = (usableW - remColGap * (remCols - 1)) / remCols;
-          const remStartY = 33;
-          const remMaxY = pageH - 15;
-          let remCol = 0;
-          let remY = remStartY;
-          let lastLetter = "";
-
-          const advanceRemissivoCursor = neededH => {
-            if (remY + neededH > remMaxY) {
-              remCol += 1;
-              remY = remStartY;
-              if (remCol >= remCols) {
-                doc.addPage();
-                drawRemissivoBanner(true);
-                remCol = 0;
-                remY = remStartY;
-              }
-            }
-          };
-
-          for (const kw of sortedKwKeys) {
-            const firstChar = normalizeText(kw).charAt(0).toUpperCase() || "#";
-            const letter = /^[A-Z]$/.test(firstChar) ? firstChar : "#";
-            const refs = kwIndexMap.get(kw) || [];
-            const refTokens = refs.map(r => ({ text: `${r.codigo} (p. ${r.page})`, page: r.page }));
-
-            doc.setFont("helvetica", "bold"); doc.setFontSize(7.4);
-            const kwTitleLines = doc.splitTextToSize(sanitizePdfText(kw), remColW - 1.5);
-            doc.setFont("helvetica", "normal"); doc.setFontSize(6.6);
-            const refLines = doc.splitTextToSize(refTokens.map(t => t.text).join(", "), remColW - 3);
-            const entryTotalH = kwTitleLines.length * 3.2 + refLines.length * 2.9 + 2.0;
-            const letterHeaderH = letter !== lastLetter ? 6.8 : 0;
-
-            advanceRemissivoCursor(letterHeaderH + entryTotalH);
-            const colX = margin + remCol * (remColW + remColGap);
-
-            if (letter !== lastLetter) {
-              doc.setFillColor(240, 253, 250);
-              doc.rect(colX, remY - 3.4, remColW, 4.8, "F");
-              doc.setFont("helvetica", "bold"); doc.setFontSize(7.8); doc.setTextColor(...P27.petroleo);
-              doc.text(letter, colX + 1.5, remY);
-              remY += 5.4;
-              lastLetter = letter;
-            }
-
-            doc.setFont("helvetica", "bold"); doc.setFontSize(7.4); doc.setTextColor(15, 23, 42);
-            for (const kl of kwTitleLines) { doc.text(kl, colX + 0.8, remY); remY += 3.2; }
-
-            doc.setFont("helvetica", "normal"); doc.setFontSize(6.6);
-            let lineX = colX + 1.5;
-            const maxLineX = colX + remColW - 0.5;
-            refTokens.forEach((tok, tIdx) => {
-              const suffix = tIdx < refTokens.length - 1 ? ", " : "";
-              const tokW = doc.getTextWidth(tok.text);
-              const sufW = suffix ? doc.getTextWidth(suffix) : 0;
-              if (lineX + tokW > maxLineX && lineX > colX + 1.5) { remY += 2.9; lineX = colX + 1.5; }
-              doc.setTextColor(...P27.verde);
-              doc.textWithLink(tok.text, lineX, remY, { pageNumber: tok.page });
-              lineX += tokW;
-              if (suffix) { doc.setTextColor(100, 116, 139); doc.text(suffix, lineX, remY); lineX += sufW; }
-            });
-            remY += 3.9;
+          doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(51, 65, 85);
+          for (const para of introProjParas) {
+            const pLines = doc.splitTextToSize(para, usableW);
+            doc.text(pLines, margin, ipy);
+            ipy += pLines.length * 4.8 + 4;
           }
-        }
 
-        // =====================================================================
-        // PREENCHIMENTO DOS ÍNDICES INICIAIS (POR ÁREA E POR PROJETOS)
-        // =====================================================================
-        const drawSpecialIndexBanner = (labelText, yPos, targetPageNum) => {
-          doc.setFillColor(241, 245, 249); doc.setDrawColor(203, 213, 225); doc.setLineWidth(0.25);
-          doc.roundedRect(margin, yPos - 4.8, usableW, 7.6, 1.8, 1.8, "FD");
+          ipy += 2;
+          doc.setFont("helvetica", "bold"); doc.setFontSize(9.5); doc.setTextColor(...P27.petroleo);
+          doc.text("Como usar na prática:", margin, ipy);
+          ipy += 6;
+
+          const bullets = [
+            "• Escolha o projeto de interesse da sua escola para encontrar rapidamente as ementas articuladas a ele.",
+            "• Clique sobre qualquer título da lista para ir diretamente à ficha completa da oferta.",
+            "• Caso prefira buscar por área curricular ou palavra-chave, utilize o Índice por Área do Conhecimento ou o Índice Remissivo ao final deste documento."
+          ];
+          doc.setFont("helvetica", "normal"); doc.setFontSize(9.2); doc.setTextColor(51, 65, 85);
+          for (const b of bullets) {
+            const bLines = doc.splitTextToSize(b, usableW - 2);
+            doc.text(bLines, margin + 2, ipy);
+            ipy += bLines.length * 4.5 + 2.5;
+          }
+
+          ipy += 5;
+          doc.setFillColor(240, 253, 250); doc.setDrawColor(...P27.turquesa); doc.setLineWidth(0.35);
+          doc.roundedRect(margin, ipy, usableW, 16, 2.5, 2.5, "FD");
           doc.setFont("helvetica", "bold"); doc.setFontSize(8.8); doc.setTextColor(...P27.petroleo);
-          doc.text(labelText, margin + 3, yPos);
+          doc.text("Dica:", margin + 4, ipy + 6.5);
+          doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(51, 65, 85);
+          const tipLines = doc.splitTextToSize(
+            "No Catálogo Interativo online, você pode filtrar e combinar um ou mais projetos usando a lógica OU (pelo menos um) ou E (todos ao mesmo tempo).",
+            usableW - 18
+          );
+          doc.text(tipLines, margin + 14, ipy + 6.5);
+        }
+
+        const faqStartPage = null;
+        const remissivoStartPage = null;
+
+        const drawSpecialIndexBanner = (labelText, yPos, targetPageNum) => {
+          doc.setFillColor(241, 245, 249);
+          doc.setDrawColor(203, 213, 225);
+          doc.setLineWidth(0.25);
+          doc.roundedRect(margin, yPos - 4.5, usableW, 7.2, 1.5, 1.5, "FD");
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(8.8);
+          doc.setTextColor(...P27.petroleo);
+          doc.text(labelText, margin + 3, yPos + 0.2);
           doc.setTextColor(...P27.verde);
-          doc.text(`Pág. ${targetPageNum}`, pageW - margin - 3, yPos, { align: "right" });
-          doc.link(margin, yPos - 4.8, usableW, 7.6, { pageNumber: targetPageNum });
+          doc.text(`Pág. ${targetPageNum}`, pageW - margin - 3, yPos + 0.2, { align: "right" });
+          doc.link(margin, yPos - 4.5, usableW, 7.2, { pageNumber: targetPageNum });
         };
 
         areaIndexPages.forEach((entries, pIdx) => {
@@ -4250,7 +4224,7 @@
         });
 
         projectIndexPages.forEach((entries, pIdx) => {
-          doc.setPage(indexFirstPageNum + areaIndexPageCount + pIdx);
+          doc.setPage(projectIndexStartPageNum + pIdx);
           doc.setFillColor(...P27.petroleo); doc.rect(0, 0, pageW, 24, "F");
           doc.setFillColor(...P27.turquesa); doc.rect(0, 24, pageW, 1.4, "F");
           doc.setFont("helvetica", "bold"); doc.setFontSize(12.5); doc.setTextColor(255, 255, 255);
@@ -4794,18 +4768,6 @@
         renderAvisosTicker();
         syncDynamicTotalLabels();
         populateFilterControls();
-        // Permite abrir o catálogo já filtrado via URL (ex.: ?area=Matemática e suas Tecnologias)
-        const urlArea = new URLSearchParams(window.location.search).get("area");
-        if (urlArea) {
-          const areaSelect = document.getElementById("filter-area");
-          const matchedOption = areaSelect
-            ? Array.from(areaSelect.options).find(opt => normalizeText(opt.value) === normalizeText(urlArea))
-            : null;
-          if (matchedOption && matchedOption.value) {
-            state.area = matchedOption.value;
-            areaSelect.value = matchedOption.value;
-          }
-        }
         applyFilters();
         // Atualiza silenciosamente Parceiros e Avisos em segundo plano se abriu do cache local
         if (state.loadedFromCache) {
